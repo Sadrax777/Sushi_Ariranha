@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sushi Ariranha — Prévia Ponto Digital</title>
+  <style>
+    :root {
+      --bg: #0c0e12;
+      --surface: #151922;
+      --surface-2: #1d222e;
+      --text: #f5f6f8;
+      --muted: #9aa3b2;
+      --accent: #d92b2b;
+      --gold: #e3b55e;
+      --border: #2a3140;
+      --ok: #22c55e;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at top, #181d29 0%, var(--bg) 55%);
+      color: var(--text);
+      padding-bottom: 48px;
+    }
+
+    .wrap {
+      max-width: 580px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+
+    .badge {
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(227, 181, 94, 0.45);
+      color: var(--gold);
+      background: rgba(227, 181, 94, 0.08);
+    }
+
+    .muted { color: var(--muted); font-size: 0.92rem; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .between { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+      overflow-x: auto;
+    }
+
+    .tab {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .tab.active {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .item {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .item.sold-out { opacity: 0.55; }
+    .price { color: var(--gold); font-weight: 700; }
+
+    .btn {
+      background: var(--accent);
+      color: #fff;
+      border: 0;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--gold);
+      border: 1px solid var(--gold);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-sm { padding: 6px 10px; font-size: 0.85rem; }
+
+    select, input, textarea {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      font-family: inherit;
+    }
+
+    label { display: block; font-size: 0.85rem; color: var(--muted); margin: 10px 0 4px; }
+
+    pre {
+      background: var(--bg);
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      white-space: pre-wrap;
+      font-size: 0.84rem;
+      margin: 8px 0;
+    }
+
+    .hidden { display: none; }
+
+    @media print {
+      body * { visibility: hidden; }
+      #print-area, #print-area * { visibility: visible; }
+      #print-area {
+        position: fixed;
+        inset: 0 auto auto 0;
+        width: 80mm;
+        padding: 8px;
+        background: #fff;
+        color: #000;
+        font-family: monospace;
+        font-size: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="card">
+      <div class="hero-top">
+        <div class="brand">Sushi Ariranha</div>
+        <span class="badge">Prévia Ponto Digital • Sem PDV</span>
+      </div>
+      <p class="muted" style="margin:8px 0 0;">
+        Demonstração com cardápio ilustrativo para validação antes do fechamento.
+      </p>
+      <div id="mesa-banner" class="badge hidden" style="margin-top:10px;"></div>
+      <div class="row" style="margin-top:12px;">
+        <button id="btn-repeat" class="btn-ghost hidden" type="button">Repetir último pedido</button>
+      </div>
+    </header>
+
+    <section class="card">
+      <div id="tabs" class="tabs"></div>
+      <div id="menu-list"></div>
+    </section>
+
+    <section class="card">
+      <div class="between">
+        <h2 style="margin:0;font-size:1.1rem;">Seu pedido</h2>
+        <strong id="cart-total" class="price">R$ 0,00</strong>
+      </div>
+
+      <label for="mode">Modalidade</label>
+      <select id="mode">
+        <option value="Delivery">Delivery</option>
+        <option value="Retirada">Retirada no balcão</option>
+        <option value="Mesa">Mesa</option>
+      </select>
+
+      <div id="mesa-field">
+        <label for="mesa-num">Número da mesa</label>
+        <input id="mesa-num" type="text" placeholder="Ex.: 04" />
+      </div>
+
+      <div id="address-field">
+        <label for="address">Endereço (para delivery)</label>
+        <input id="address" type="text" placeholder="Rua, número e bairro" />
+      </div>
+
+      <label for="obs">Observações gerais</label>
+      <textarea id="obs" rows="2" placeholder="Ex.: sem wasabi, troco para R$ 100..."></textarea>
+
+      <div id="cart-list" class="muted" style="margin:12px 0;">Carrinho vazio.</div>
+
+      <div class="row">
+        <button id="btn-send-wa" class="btn" type="button">Enviar pedido no WhatsApp</button>
+        <button id="btn-clear" class="btn-ghost" type="button">Limpar</button>
+      </div>
+    </section>
+
+    <footer class="card">
+      <div class="between">
+        <div>
+          <strong>Área da Equipe / Caixa</strong>
+          <div class="muted">Comanda dividida (Cozinha / Bar) e impressão 80mm</div>
+        </div>
+        <button id="btn-toggle-staff" class="btn-ghost btn-sm" type="button">Abrir (PIN)</button>
+      </div>
+
+      <div id="staff-panel" class="hidden" style="margin-top:14px;">
+        <label for="paste-order">Colar resumo recebido no WhatsApp (opcional)</label>
+        <textarea id="paste-order" rows="3" placeholder="Se o pedido veio de outro celular, cole aqui..."></textarea>
+
+        <div class="row" style="margin-top:8px;">
+          <button id="btn-copy-cozinha" class="btn-ghost btn-sm" type="button">Copiar Cozinha</button>
+          <button id="btn-copy-bar" class="btn-ghost btn-sm" type="button">Copiar Bar</button>
+          <button id="btn-print-cozinha" class="btn btn-sm" type="button">Imprimir só Cozinha</button>
+          <button id="btn-print-bar" class="btn btn-sm" type="button">Imprimir só Bar</button>
+        </div>
+
+        <pre id="preview-cozinha"></pre>
+        <pre id="preview-bar"></pre>
+
+        <strong>Controle rápido de esgotados</strong>
+        <div id="stock-list" style="margin-top:8px;"></div>
+      </div>
+    </footer>
+  </div>
+
+  <div id="print-area" class="hidden"></div>
+
+  <script>
+    const SHOP = {
+      name: "Sushi Ariranha",
+      whatsapp: "5517999999999", // Trocar pelo número real da loja
+      pin: "1234",
+      deliveryFee: 8.0
+    };
+
+    const MENU = [
+      { id: "c1", cat: "Combos", name: "Combo Ariranha 20 peças (Exemplo)", price: 79.9, sector: "COZINHA", desc: "Sashimi, hot roll e niguiris variados." },
+      { id: "c2", cat: "Combos", name: "Temaki Salmão Completo (Exemplo)", price: 34.0, sector: "COZINHA", desc: "Salmão fresco, cream cheese e cebolinha." },
+      { id: "q1", cat: "Quentes", name: "Yakisoba Tradicional (Exemplo)", price: 46.0, sector: "COZINHA", desc: "Macarrão, legumes e proteína da casa." },
+      { id: "b1", cat: "Bebidas", name: "Chá Gelado da Casa (Exemplo)", price: 14.0, sector: "BAR", desc: "500ml servido bem gelado." },
+      { id: "b2", cat: "Bebidas", name: "Refrigerante Lata (Exemplo)", price: 7.0, sector: "BAR", desc: "350ml." }
+    ];
+
+    const KEYS = {
+      lastOrder: "ponto_digital_ariranha_last_order",
+      soldOut: "ponto_digital_ariranha_sold_out"
+    };
+
+    let activeCat = "Todos";
+    let cart = [];
+    let soldOut = JSON.parse(localStorage.getItem(KEYS.soldOut) || "[]");
+
+    const fmt = (v) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+
+    // Parâmetro ?mesa=XX
+    const params = new URLSearchParams(location.search);
+    const mesaParam = params.get("mesa");
+    if (mesaParam) {
+      document.getElementById("mode").value = "Mesa";
+      document.getElementById("mesa-num").value = mesaParam;
+      const banner = document.getElementById("mesa-banner");
+      banner.textContent = "Atendimento na Mesa " + mesaParam;
+      banner.classList.remove("hidden");
+    }
+
+    function syncModeFields() {
+      const mode = document.getElementById("mode").value;
+      document.getElementById("mesa-field").classList.toggle("hidden", mode !== "Mesa");
+      document.getElementById("address-field").classList.toggle("hidden", mode !== "Delivery");
+      renderCart();
+    }
+
+    function renderTabs() {
+      const cats = ["Todos", ...new Set(MENU.map(i => i.cat))];
+      const el = document.getElementById("tabs");
+      el.innerHTML = cats.map(c =>
+        `<button class="tab ${c === activeCat ? "active" : ""}" data-cat="${c}" type="button">${c}</button>`
+      ).join("");
+      el.querySelectorAll(".tab").forEach(btn => {
+        btn.onclick = () => { activeCat = btn.dataset.cat; renderTabs(); renderMenu(); };
+      });
+    }
+
+    function renderMenu() {
+      const list = activeCat === "Todos" ? MENU : MENU.filter(i => i.cat === activeCat);
+      const el = document.getElementById("menu-list");
+      el.innerHTML = list.map(item => {
+        const isOut = soldOut.includes(item.id);
+        return `
+          <div class="item ${isOut ? "sold-out" : ""}">
+            <div class="between">
+              <strong>${item.name}</strong>
+              <span class="price">${fmt(item.price)}</span>
+            </div>
+            <div class="muted" style="margin:4px 0 8px;">${item.desc}</div>
+            <div class="between">
+              <span class="muted" style="font-size:0.78rem;">Setor interno: ${item.sector}</span>
+              <button class="btn btn-sm" ${isOut ? "disabled" : ""} onclick="addToCart('${item.id}')" type="button">
+                ${isOut ? "Esgotado" : "Adicionar"}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function addToCart(id) {
+      const item = MENU.find(i => i.id === id);
+      if (!item || soldOut.includes(id)) return;
+      const existing = cart.find(c => c.id === id);
+      if (existing) existing.qty += 1;
+      else cart.push({ ...item, qty: 1 });
+      renderCart();
+    }
+
+    function changeQty(id, delta) {
+      const idx = cart.findIndex(c => c.id === id);
+      if (idx === -1) return;
+      cart[idx].qty += delta;
+      if (cart[idx].qty <= 0) cart.splice(idx, 1);
+      renderCart();
+    }
+
+    function getSectorsText() {
+      const pasted = document.getElementById("paste-order").value.trim();
+      const sourceItems = cart.length ? cart : [];
+      const cozinhaLines = sourceItems.filter(i => i.sector === "COZINHA").map(i => `${i.qty}x ${i.name}`);
+      const barLines = sourceItems.filter(i => i.sector === "BAR").map(i => `${i.qty}x ${i.name}`);
+
+      let cozinhaText = cozinhaLines.length ? cozinhaLines.join("\n") : "(sem itens de cozinha no carrinho)";
+      let barText = barLines.length ? barLines.join("\n") : "(sem itens de bar no carrinho)";
+
+      if (!cart.length && pasted) {
+        cozinhaText = "[Colado do WhatsApp]\n" + pasted;
+        barText = "[Colado do WhatsApp]\n" + pasted;
+      }
+
+      return {
+        cozinha: `=== ${SHOP.name.toUpperCase()} — COZINHA ===\n${cozinhaText}`,
+        bar: `=== ${SHOP.name.toUpperCase()} — BAR ===\n${barText}`
+      };
+    }
+
+    function renderCart() {
+      const el = document.getElementById("cart-list");
+      const mode = document.getElementById("mode").value;
+      const subtotal = cart.reduce((acc, i) => acc + i.price * i.qty, 0);
+      const fee = mode === "Delivery" && cart.length ? SHOP.deliveryFee : 0;
+      const total = subtotal + fee;
+
+      document.getElementById("cart-total").textContent = fmt(total);
+
+      if (!cart.length) {
+        el.innerHTML = "Carrinho vazio.";
+      } else {
+        el.innerHTML = cart.map(i => `
+          <div class="between" style="padding:6px 0;border-bottom:1px solid var(--border);">
+            <div>
+              <strong>${i.name}</strong>
+              <div class="muted">${fmt(i.price * i.qty)}</div>
+            </div>
+            <div class="row">
+              <button class="btn-ghost btn-sm" onclick="changeQty('${i.id}', -1)" type="button">-</button>
+              <span>${i.qty}</span>
+              <button class="btn-ghost btn-sm" onclick="changeQty('${i.id}', 1)" type="button">+</button>
+            </div>
+          </div>
+        `).join("") + (fee ? `<div class="muted" style="margin-top:8px;">Taxa de entrega: ${fmt(fee)}</div>` : "");
+      }
+
+      const sectors = getSectorsText();
+      document.getElementById("preview-cozinha").textContent = sectors.cozinha;
+      document.getElementById("preview-bar").textContent = sectors.bar;
+    }
+
+    function renderStockControls() {
+      const el = document.getElementById("stock-list");
+      el.innerHTML = MENU.map(item => {
+        const isOut = soldOut.includes(item.id);
+        return `
+          <div class="between" style="padding:6px 0;border-bottom:1px solid var(--border);">
+            <span>${item.name}</span>
+            <button class="btn-ghost btn-sm" onclick="toggleSoldOut('${item.id}')" type="button">
+              ${isOut ? "Reativar" : "Marcar esgotado"}
+            </button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function toggleSoldOut(id) {
+      if (soldOut.includes(id)) soldOut = soldOut.filter(x => x !== id);
+      else soldOut.push(id);
+      localStorage.setItem(KEYS.soldOut, JSON.stringify(soldOut));
+      renderMenu();
+      renderStockControls();
+    }
+
+    function printSector(sector) {
+      const sectors = getSectorsText();
+      const content = sector === "COZINHA" ? sectors.cozinha : sectors.bar;
+      const area = document.getElementById("print-area");
+      area.innerHTML = `<pre style="border:0;padding:0;margin:0;white-space:pre-wrap;">${content}</pre>`;
+      area.classList.remove("hidden");
+      window.print();
+      area.classList.add("hidden");
+    }
+
+    function copyText(text) {
+      navigator.clipboard?.writeText(text);
+      alert("Copiado para a área de transferência.");
+    }
+
+    // Brinde: repetir último pedido
+    const savedOrder = localStorage.getItem(KEYS.lastOrder);
+    const btnRepeat = document.getElementById("btn-repeat");
+    if (savedOrder) {
+      btnRepeat.classList.remove("hidden");
+      btnRepeat.onclick = () => {
+        cart = JSON.parse(savedOrder);
+        renderCart();
+      };
+    }
+
+    document.getElementById("mode").onchange = syncModeFields;
+    document.getElementById("paste-order").oninput = renderCart;
+
+    document.getElementById("btn-clear").onclick = () => {
+      cart = [];
+      renderCart();
+    };
+
+    document.getElementById("btn-send-wa").onclick = () => {
+      if (!cart.length) return alert("Adicione pelo menos 1 item antes de enviar.");
+      localStorage.setItem(KEYS.lastOrder, JSON.stringify(cart));
+      btnRepeat.classList.remove("hidden");
+
+      const mode = document.getElementById("mode").value;
+      const mesa = document.getElementById("mesa-num").value.trim();
+      const addr = document.getElementById("address").value.trim();
+      const obs = document.getElementById("obs").value.trim();
+      const sectors = getSectorsText();
+      const subtotal = cart.reduce((acc, i) => acc + i.price * i.qty, 0);
+      const fee = mode === "Delivery" ? SHOP.deliveryFee : 0;
+
+      const msg = [
+        `*${SHOP.name} — Novo Pedido*`,
+        `Modalidade: ${mode}${mode === "Mesa" && mesa ? ` (Mesa ${mesa})` : ""}`,
+        mode === "Delivery" && addr ? `Endereço: ${addr}` : "",
+        "",
+        sectors.cozinha,
+        "",
+        sectors.bar,
+        obs ? `\nObs: ${obs}` : "",
+        `\nTotal: ${fmt(subtotal + fee)}`
+      ].filter(Boolean).join("\n");
+
+      const url = `https://wa.me/${SHOP.whatsapp}?text=${encodeURIComponent(msg)}`;
+      window.open(url, "_blank", "noopener");
+    };
+
+    document.getElementById("btn-toggle-staff").onclick = () => {
+      const panel = document.getElementById("staff-panel");
+      if (!panel.classList.contains("hidden")) {
+        panel.classList.add("hidden");
+        return;
+      }
+      const pin = prompt("Digite o PIN da equipe (prévia: 1234):");
+      if (pin === SHOP.pin) {
+        panel.classList.remove("hidden");
+        renderStockControls();
+        renderCart();
+      } else if (pin !== null) {
+        alert("PIN incorreto.");
+      }
+    };
+
+    document.getElementById("btn-copy-cozinha").onclick = () => copyText(getSectorsText().cozinha);
+    document.getElementById("btn-copy-bar").onclick = () => copyText(getSectorsText().bar);
+    document.getElementById("btn-print-cozinha").onclick = () => printSector("COZINHA");
+    document.getElementById("btn-print-bar").onclick = () => printSector("BAR");
+
+    renderTabs();
+    renderMenu();
+    syncModeFields();
+  </script>
+</body>
+</html>

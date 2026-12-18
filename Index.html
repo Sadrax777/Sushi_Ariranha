@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sushi Ariranha — Prévia Ponto Digital</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --card: #171a21;
+      --text: #f4f5f7;
+      --accent: #d62828;
+      --gold: #e0b15a;
+      --border: #2a2f3a;
+    }
+    body { margin: 0; font-family: system-ui, sans-serif; background: var(--bg); color: var(--text); }
+    .wrap { max-width: 540px; margin: 0 auto; padding: 16px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+    .btn { background: var(--accent); color: #fff; border: 0; border-radius: 8px; padding: 10px 14px; font-weight: 600; cursor: pointer; }
+    .btn-ghost { background: transparent; color: var(--gold); border: 1px solid var(--gold); border-radius: 8px; padding: 8px 12px; cursor: pointer; }
+    .hidden { display: none; }
+    @media print {
+      body * { visibility: hidden; }
+      #print-area, #print-area * { visibility: visible; }
+      #print-area { position: fixed; left: 0; top: 0; width: 80mm; color: #000; background: #fff; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="card">
+      <strong>Sushi Ariranha</strong> · <span>Prévia</span>
+      <div id="mesa-badge"></div>
+      <button id="btn-repeat" class="btn-ghost hidden" type="button">Repetir último pedido</button>
+    </header>
+
+    <main id="menu-list"></main>
+
+    <section class="card">
+      <h3>Seu pedido</h3>
+      <div id="cart-items">Vazio</div>
+      <button id="btn-send-wa" class="btn" type="button">Enviar pedido no WhatsApp</button>
+    </section>
+
+    <footer class="card">
+      <button id="btn-open-staff" class="btn-ghost" type="button">Área da Equipe (PIN)</button>
+      <div id="staff-panel" class="hidden">
+        <p><strong>Comanda dividida</strong></p>
+        <pre id="sector-cozinha"></pre>
+        <pre id="sector-bar"></pre>
+        <button onclick="printSector('COZINHA')" class="btn" type="button">Imprimir só Cozinha</button>
+        <button onclick="printSector('BAR')" class="btn" type="button">Imprimir só Bar</button>
+      </div>
+    </footer>
+  </div>
+
+  <div id="print-area" class="hidden"></div>
+
+  <script>
+    const MENU = [
+      { id: 1, name: "Combo Ariranha (Exemplo)", price: 89.9, sector: "COZINHA" },
+      { id: 2, name: "Chá Gelado / Drink (Exemplo)", price: 18.0, sector: "BAR" }
+    ];
+    const LAST_ORDER_KEY = "ponto_digital_ariranha_last_order";
+    let cart = [];
+
+    const params = new URLSearchParams(location.search);
+    if (params.get("mesa")) {
+      document.getElementById("mesa-badge").textContent = "Mesa " + params.get("mesa");
+    }
+
+    const saved = localStorage.getItem(LAST_ORDER_KEY);
+    if (saved) {
+      const btnRepeat = document.getElementById("btn-repeat");
+      btnRepeat.classList.remove("hidden");
+      btnRepeat.onclick = () => { cart = JSON.parse(saved); renderCart(); };
+    }
+
+    function renderMenu() {
+      const el = document.getElementById("menu-list");
+      el.innerHTML = MENU.map(item => `
+        <div class="card">
+          <strong>${item.name}</strong> — R$ ${item.price.toFixed(2)}
+          <button class="btn" onclick="addItem(${item.id})">Adicionar</button>
+        </div>
+      `).join("");
+    }
+
+    function addItem(id) {
+      const found = MENU.find(i => i.id === id);
+      if (found) cart.push(found);
+      renderCart();
+    }
+
+    function renderCart() {
+      const el = document.getElementById("cart-items");
+      el.innerHTML = cart.length ? cart.map(i => `${i.name} (${i.sector})`).join("<br>") : "Vazio";
+      const cozinha = cart.filter(i => i.sector === "COZINHA").map(i => `- ${i.name}`).join("\n") || "(vazio)";
+      const bar = cart.filter(i => i.sector === "BAR").map(i => `- ${i.name}`).join("\n") || "(vazio)";
+      document.getElementById("sector-cozinha").textContent = "COZINHA:\n" + cozinha;
+      document.getElementById("sector-bar").textContent = "BAR:\n" + bar;
+    }
+
+    document.getElementById("btn-send-wa").onclick = () => {
+      if (!cart.length) return;
+      localStorage.setItem(LAST_ORDER_KEY, JSON.stringify(cart));
+      alert("Pedido salvo no aparelho para 'Repetir último pedido' e pronto para formatar no WhatsApp.");
+    };
+
+    document.getElementById("btn-open-staff").onclick = () => {
+      const pin = prompt("PIN da equipe (demo: 1234):");
+      if (pin === "1234") document.getElementById("staff-panel").classList.remove("hidden");
+    };
+
+    function printSector(sector) {
+      const area = document.getElementById("print-area");
+      const items = cart.filter(i => i.sector === sector);
+      area.innerHTML = `<h3>SUSHI ARIRANHA — ${sector}</h3>` + items.map(i => `<p>1x ${i.name}</p>`).join("");
+      area.classList.remove("hidden");
+      window.print();
+      area.classList.add("hidden");
+    }
+
+    renderMenu();
+  </script>
+</body>
+</html>

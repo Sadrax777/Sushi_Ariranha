@@ -1,0 +1,1521 @@
+```html
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sushiaria Ariranha — Cardápio Digital Interativo</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            obsidian: '#0B0B0D',
+            grafite: '#141418',
+            carddark: '#1B1A20',
+            lacquer: '#D91E36',
+            lacquerDeep: '#991124',
+            gold: '#D4A843',
+            cream: '#F5F1E8',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      background-color: #0B0B0D;
+      color: #F5F1E8;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      background-image:
+        radial-gradient(circle at 18% 0%, rgba(217, 30, 54, 0.16), transparent 42%),
+        radial-gradient(circle at 86% 12%, rgba(212, 168, 67, 0.11), transparent 36%),
+        repeating-linear-gradient(45deg, rgba(255,255,255,0.015) 0px, rgba(255,255,255,0.015) 1px, transparent 1px, transparent 18px);
+    }
+    .font-display { font-family: 'Cormorant Garamond', Georgia, serif; }
+    .glass-panel {
+      background: linear-gradient(180deg, rgba(27,26,32,0.95) 0%, rgba(18,18,22,0.98) 100%);
+      border: 1px solid rgba(212, 168, 67, 0.22);
+    }
+    @media print {
+      body * { visibility: hidden !important; }
+      #receipt-80mm, #receipt-80mm * { visibility: visible !important; }
+      #receipt-80mm {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 80mm;
+        padding: 4mm;
+        background: #fff;
+        color: #111;
+        font-family: 'Courier New', monospace;
+        font-size: 12px;
+        line-height: 1.38;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-28 antialiased selection:bg-lacquer selection:text-white">
+  <!-- Header editorial japonês -->
+  <header class="max-w-6xl mx-auto px-4 pt-5 pb-3">
+    <div class="glass-panel rounded-3xl p-5 sm:p-6 relative overflow-hidden shadow-2xl">
+      <div class="h-1.5 w-full bg-gradient-to-r from-lacquer via-gold to-lacquer rounded-full mb-5"></div>
+
+      <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-5">
+        <div class="flex items-start gap-4">
+          <div class="w-16 h-16 rounded-2xl bg-obsidian border-2 border-lacquer flex items-center justify-center shrink-0 shadow-lg">
+            <svg viewBox="0 0 64 64" class="w-11 h-11" aria-hidden="true">
+              <circle cx="32" cy="32" r="24" fill="none" stroke="#D4A843" stroke-width="2" />
+              <circle cx="32" cy="32" r="13" fill="#F5F1E8" />
+              <circle cx="32" cy="32" r="6.5" fill="#D91E36" />
+            </svg>
+          </div>
+          <div class="space-y-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="font-display text-3xl sm:text-4xl font-bold tracking-wide text-cream leading-none">
+                SUSHI ARIRANHA
+              </h1>
+              <span class="px-2.5 py-0.5 rounded-full bg-gold/20 border border-gold/60 text-gold text-[11px] font-extrabold uppercase tracking-wider">
+                10 ANOS
+              </span>
+            </div>
+            <p class="text-xs sm:text-sm uppercase tracking-[0.22em] text-gold font-semibold">
+              ORIGINAL JAPANESE CUISINE
+            </p>
+            <div class="flex flex-wrap gap-1.5 pt-1 text-[11px] font-semibold">
+              <span class="px-2.5 py-1 rounded-lg bg-grafite border border-white/10 text-cream/90">✓ Aceitamos Pix</span>
+              <span class="px-2.5 py-1 rounded-lg bg-grafite border border-white/10 text-cream/90">✓ Consumo no local</span>
+              <span class="px-2.5 py-1 rounded-lg bg-grafite border border-white/10 text-cream/90">✓ Entrega</span>
+              <span class="px-2.5 py-1 rounded-lg bg-grafite border border-white/10 text-cream/90">✓ Jantar</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Controles de atendimento e mesa (sem ?mesa=) -->
+        <div class="flex flex-wrap items-center gap-2">
+          <a id="header-wa-link" href="https://wa.me/5517996521976" target="_blank" rel="noopener noreferrer"
+             class="px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold transition">
+            WhatsApp • (17) 99652-1976
+          </a>
+          <select id="mode-select" aria-label="Selecione sua mesa ou atendimento"
+                  class="px-3 py-2.5 rounded-xl bg-obsidian border border-white/20 text-cream text-xs sm:text-sm font-semibold focus:outline-none focus:border-gold">
+            <option value="Mesa 01">Mesa 01</option>
+            <option value="Mesa 02">Mesa 02</option>
+            <option value="Mesa 03">Mesa 03</option>
+            <option value="Mesa 04" selected>Mesa 04</option>
+            <option value="Mesa 05">Mesa 05</option>
+            <option value="Mesa 06">Mesa 06</option>
+            <option value="Mesa 07">Mesa 07</option>
+            <option value="Mesa 08">Mesa 08</option>
+            <option value="Mesa 09">Mesa 09</option>
+            <option value="Mesa 10">Mesa 10</option>
+            <option value="Mesa 11">Mesa 11</option>
+            <option value="Mesa 12">Mesa 12</option>
+            <option value="Balcão">Balcão</option>
+            <option value="Delivery">Delivery</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Atalhos rápidos -->
+      <div class="mt-4 pt-4 border-t border-white/10 flex flex-wrap items-center gap-2.5">
+        <button id="btn-quick-poke" type="button"
+                class="px-4 py-2 rounded-xl bg-grafite hover:bg-white/10 border border-white/15 text-xs sm:text-sm font-bold text-cream transition cursor-pointer">
+          bowls • Monte seu Poke
+        </button>
+        <button id="btn-quick-rodizio" type="button"
+                class="px-4 py-2 rounded-xl bg-lacquer hover:bg-lacquerDeep text-white text-xs sm:text-sm font-bold transition cursor-pointer">
+          ★ Rodízio &amp; Especiais
+        </button>
+        <button id="btn-repeat-last" type="button"
+                class="px-4 py-2 rounded-xl bg-gold/15 hover:bg-gold/25 border border-gold/40 text-gold text-xs sm:text-sm font-bold transition disabled:opacity-40 cursor-pointer">
+          Repetir último pedido
+        </button>
+      </div>
+
+      <!-- Cartão de aviso limpo sincronizado com a mesa selecionada -->
+      <div class="mt-4 rounded-2xl bg-amber-950/35 border border-gold/40 p-3.5 text-xs text-cream/90 space-y-1">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <strong class="text-gold">Atendimento interativo • Ponto Digital</strong>
+          <span id="mode-url-badge" class="font-mono text-[11px] px-2 py-0.5 rounded bg-obsidian border border-gold/30 text-gold">
+            Mesa 04
+          </span>
+        </div>
+        <p class="leading-relaxed">
+          Selecione sua mesa ou modalidade, abra qualquer prato para personalizar ingredientes removíveis ou escolher bebidas com seus valores próprios e finalize com divisão de pagamento e envio para WhatsApp.
+        </p>
+      </div>
+    </div>
+  </header>
+
+  <!-- Busca, Destaques e Categorias -->
+  <section class="max-w-6xl mx-auto px-4 space-y-3">
+    <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+      <input id="search-input" type="search" placeholder="Buscar nesta aba..."
+             class="sm:col-span-8 rounded-xl bg-grafite border border-white/15 px-4 py-2.5 text-sm text-cream placeholder:text-cream/45 focus:outline-none focus:border-gold" />
+      <button id="btn-only-highlights" type="button"
+              class="sm:col-span-4 rounded-xl bg-grafite border border-gold/40 text-gold text-sm font-bold py-2.5 px-4 hover:bg-gold/15 transition cursor-pointer">
+        ★ Apenas Destaques
+      </button>
+    </div>
+
+    <div id="category-tabs" class="flex gap-2 overflow-x-auto pb-2"></div>
+  </section>
+
+  <!-- Grid principal -->
+  <main class="max-w-6xl mx-auto px-4 pt-3 space-y-8" id="menu-sections"></main>
+
+  <!-- Barra fixa inferior do pedido -->
+  <div class="fixed bottom-4 left-0 right-0 z-40 px-4 pointer-events-none">
+    <div class="max-w-3xl mx-auto pointer-events-auto">
+      <button id="btn-open-cart" type="button"
+              class="w-full rounded-2xl bg-gradient-to-r from-lacquer to-rose-600 hover:from-lacquerDeep hover:to-lacquer text-white px-5 py-3.5 shadow-2xl border border-gold/35 flex items-center justify-between gap-3 cursor-pointer transition">
+        <div class="flex items-center gap-3">
+          <span id="cart-badge" class="w-7 h-7 rounded-full bg-obsidian/85 border border-gold/40 text-gold text-xs font-extrabold flex items-center justify-center">0</span>
+          <div class="text-left leading-tight">
+            <div class="text-sm font-extrabold">Seu Pedido <span id="cart-mode-tag" class="text-amber-200 font-semibold">• Mesa 04</span></div>
+            <div class="text-[11px] text-white/80">Toque para revisar, dividir pagamento e enviar</div>
+          </div>
+        </div>
+        <span id="cart-total-bar" class="text-base font-extrabold text-amber-200">R$ 0,00</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Rodapé discreto com acesso Dev -->
+  <footer class="max-w-6xl mx-auto px-4 pt-10 pb-8 text-center text-xs text-cream/40 flex flex-wrap items-center justify-center gap-3">
+    <span>Sushiaria Ariranha • Ponto Digital</span>
+    <span>•</span>
+    <button id="btn-discreet-dev" type="button" class="underline decoration-white/20 hover:text-gold transition cursor-pointer">
+      Dev
+    </button>
+  </footer>
+
+  <!-- Modal Modificadores & Composição Completa -->
+  <div id="modifier-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4">
+    <div class="glass-panel rounded-3xl max-w-lg w-full p-5 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <span id="mod-kicker" class="text-[11px] uppercase tracking-widest text-gold font-bold">Detalhes &amp; Composição</span>
+          <h3 id="mod-title" class="font-display text-2xl font-bold text-cream"></h3>
+          <p id="mod-desc" class="text-xs text-cream/70 mt-0.5"></p>
+        </div>
+        <button id="btn-close-mod" type="button" class="text-cream/70 hover:text-white text-xl cursor-pointer">✕</button>
+      </div>
+
+      <div id="mod-warning" class="hidden rounded-xl bg-amber-950/50 border border-gold/40 p-3 text-[11px] text-amber-200"></div>
+
+      <!-- Componentes removíveis (somente para pratos, combos e pokes; nunca para bebidas) -->
+      <div id="mod-components-wrap" class="space-y-2">
+        <div class="flex items-center justify-between">
+          <p class="text-xs uppercase tracking-wider text-gold font-bold">Composição (marque para manter ou remover)</p>
+          <button id="btn-restore-components" type="button" class="text-[11px] text-cream/70 hover:text-gold underline cursor-pointer">Restaurar todos</button>
+        </div>
+        <div id="mod-components" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+      </div>
+
+      <!-- Adicionais / opções / bebidas -->
+      <div id="mod-options-wrap" class="space-y-2 hidden">
+        <p id="mod-options-label" class="text-xs uppercase tracking-wider text-gold font-bold">Opções / Adicionais</p>
+        <div id="mod-options" class="space-y-2 max-h-60 overflow-y-auto pr-1"></div>
+      </div>
+
+      <input id="mod-note" type="text" placeholder="Comentário do item (opcional)"
+             class="w-full rounded-xl bg-obsidian border border-white/15 px-3 py-2 text-xs text-cream" />
+      <div class="flex items-center justify-between pt-2 border-t border-white/10">
+        <span id="mod-price-preview" class="font-bold text-gold text-base">R$ 0,00</span>
+        <button id="btn-confirm-mod" type="button"
+                class="px-5 py-2.5 rounded-xl bg-lacquer hover:bg-lacquerDeep text-white text-sm font-bold cursor-pointer">
+          Adicionar ao pedido
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Gaveta Carrinho + Divisão de Pagamento & WhatsApp -->
+  <div id="cart-modal" class="fixed inset-0 z-50 hidden justify-end bg-black/75">
+    <div class="bg-grafite border-l border-gold/30 w-full max-w-lg h-full flex flex-col justify-between p-5 overflow-y-auto">
+      <div class="space-y-4">
+        <div class="flex items-center justify-between border-b border-white/10 pb-3">
+          <div>
+            <h3 class="font-display text-3xl font-bold text-cream">Seu Pedido</h3>
+            <p id="checkout-mode-label" class="text-xs text-gold font-semibold">Atendimento: Mesa 04</p>
+          </div>
+          <button id="btn-close-cart" type="button" class="px-3 py-1.5 rounded-xl bg-obsidian border border-white/15 text-xs font-bold cursor-pointer">Fechar</button>
+        </div>
+
+        <div id="cart-items-list" class="space-y-2.5"></div>
+
+        <div class="space-y-2">
+          <label for="order-notes" class="text-xs text-cream/75 font-semibold">Observações gerais (shoyu, hashi, alergias)</label>
+          <input id="order-notes" type="text" placeholder="Ex.: sem wasabi, hashi duplo..."
+                 class="w-full rounded-xl bg-obsidian border border-white/15 px-3 py-2 text-xs text-cream" />
+        </div>
+
+        <!-- Pagamento & Divisão -->
+        <div class="rounded-2xl bg-obsidian border border-white/10 p-4 space-y-3">
+          <p class="text-xs uppercase tracking-wider text-gold font-bold">Pagamento &amp; Encerramento</p>
+          <div class="grid grid-cols-2 gap-2 text-xs font-bold">
+            <button type="button" data-pay="Caixa (Salão/Mesa)" class="pay-opt py-2.5 px-3 rounded-xl border border-gold bg-gold/20 text-gold cursor-pointer">Ir ao Caixa</button>
+            <button type="button" data-pay="Pix na Mesa/Entrega" class="pay-opt py-2.5 px-3 rounded-xl border border-white/15 bg-grafite text-cream cursor-pointer">Pix</button>
+            <button type="button" data-pay="Cartão Crédito/Débito" class="pay-opt py-2.5 px-3 rounded-xl border border-white/15 bg-grafite text-cream cursor-pointer">Cartão</button>
+            <button type="button" data-pay="WhatsApp Formatado" class="pay-opt py-2.5 px-3 rounded-xl border border-white/15 bg-grafite text-cream cursor-pointer">WhatsApp</button>
+          </div>
+
+          <label class="flex items-center gap-2 text-xs text-cream/80 cursor-pointer pt-1">
+            <input id="toggle-service-fee" type="checkbox" checked class="accent-lacquer" />
+            <span id="service-fee-label">Incluir taxa de serviço / comanda (10% no salão)</span>
+          </label>
+
+          <div class="border-t border-white/10 pt-2.5 space-y-1 text-xs">
+            <div class="flex justify-between text-cream/75"><span>Subtotal itens</span><span id="split-subtotal">R$ 0,00</span></div>
+            <div class="flex justify-between text-cream/75"><span>Adicionais / opções</span><span id="split-addons">R$ 0,00</span></div>
+            <div class="flex justify-between text-cream/75"><span>Serviço / Comanda</span><span id="split-service">R$ 0,00</span></div>
+            <div class="flex justify-between text-sm font-extrabold text-gold pt-1 border-t border-white/10">
+              <span>Total final</span><span id="split-total">R$ 0,00</span>
+            </div>
+          </div>
+        </div>
+
+        <pre id="wa-preview-box" class="hidden rounded-xl bg-obsidian border border-gold/30 p-3 text-[11px] font-mono text-cream/90 whitespace-pre-wrap max-h-44 overflow-y-auto"></pre>
+        <a id="wa-direct-link" href="#" target="_blank" rel="noopener noreferrer"
+           class="hidden w-full text-center py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold transition">
+          Abrir WhatsApp com o pedido formatado
+        </a>
+      </div>
+
+      <div class="pt-4 mt-4 border-t border-white/10 space-y-2">
+        <button id="btn-finish-order" type="button"
+                class="w-full py-3.5 rounded-2xl bg-lacquer hover:bg-lacquerDeep text-white font-extrabold text-sm cursor-pointer">
+          Finalizar Pedido &amp; Registrar Comanda
+        </button>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="btn-copy-wa" type="button" class="py-2.5 rounded-xl bg-obsidian border border-white/15 text-xs font-bold text-cream cursor-pointer">Copiar WhatsApp</button>
+          <button id="btn-clear-cart" type="button" class="py-2.5 rounded-xl bg-obsidian border border-white/15 text-xs font-bold text-rose-300 cursor-pointer">Limpar carrinho</button>
+        </div>
+        <p id="checkout-feedback" class="hidden text-xs text-emerald-300 font-semibold text-center pt-1"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal PIN -->
+  <div id="pin-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4">
+    <div class="glass-panel rounded-3xl max-w-sm w-full p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display text-2xl font-bold text-cream">Acesso Restrito</h3>
+        <button id="btn-close-pin" type="button" class="text-cream/70 text-xl cursor-pointer">✕</button>
+      </div>
+      <p class="text-xs text-cream/75">Informe o PIN para abrir o Console Desenvolvedor.</p>
+      <input id="pin-input" type="password" inputmode="numeric" maxlength="8" placeholder="••••"
+             class="w-full rounded-xl bg-obsidian border border-gold/40 px-4 py-3 text-center text-xl tracking-[0.45em] font-bold text-cream" />
+      <p id="pin-error" class="hidden text-xs text-rose-400 font-semibold">PIN incorreto.</p>
+      <button id="btn-submit-pin" type="button" class="w-full py-3 rounded-xl bg-lacquer text-white font-bold text-sm cursor-pointer">Entrar</button>
+    </div>
+  </div>
+
+  <!-- Console Desenvolvedor -->
+  <section id="dev-console" class="fixed inset-0 z-50 hidden bg-obsidian overflow-y-auto">
+    <div class="max-w-6xl mx-auto px-4 py-6 space-y-6">
+      <div class="glass-panel rounded-3xl p-5 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <span class="text-[11px] uppercase tracking-widest text-gold font-bold">Workspace Isolado</span>
+          <h2 class="font-display text-3xl font-bold text-cream">Console Desenvolvedor — Sushiaria Ariranha</h2>
+        </div>
+        <button id="btn-exit-dev" type="button" class="px-4 py-2 rounded-xl bg-lacquer hover:bg-lacquerDeep text-white text-xs font-bold cursor-pointer">
+          Sair para o Cardápio
+        </button>
+      </div>
+
+      <div class="flex flex-wrap gap-2">
+        <button type="button" data-devtab="catalog" class="dev-tab px-4 py-2.5 rounded-xl text-xs font-bold bg-lacquer text-white cursor-pointer">1. Gerenciar Cardápio</button>
+        <button type="button" data-devtab="categories" class="dev-tab px-4 py-2.5 rounded-xl text-xs font-bold bg-grafite text-cream border border-white/10 cursor-pointer">2. Categorias &amp; Abas</button>
+        <button type="button" data-devtab="orders" class="dev-tab px-4 py-2.5 rounded-xl text-xs font-bold bg-grafite text-cream border border-white/10 cursor-pointer">3. Comandas &amp; Fila</button>
+        <button type="button" data-devtab="settings" class="dev-tab px-4 py-2.5 rounded-xl text-xs font-bold bg-grafite text-cream border border-white/10 cursor-pointer">4. Configurações</button>
+      </div>
+
+      <!-- Aba 1: Cardápio -->
+      <div id="dev-tab-catalog" class="dev-panel space-y-4">
+        <div class="glass-panel rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="dev-cat-filter" class="rounded-xl bg-obsidian border border-white/15 px-3 py-2 text-xs text-cream font-semibold"></select>
+            <button id="btn-dev-add-item" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer">+ Novo Produto</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-dev-export" type="button" class="px-3 py-2 rounded-xl bg-grafite border border-gold/40 text-gold text-xs font-bold cursor-pointer">Exportar JSON</button>
+            <label class="px-3 py-2 rounded-xl bg-grafite border border-white/15 text-cream text-xs font-bold cursor-pointer">
+              Importar JSON
+              <input id="dev-import-file" type="file" accept="application/json" class="hidden" />
+            </label>
+            <button id="btn-dev-restore-catalog" type="button" class="px-3 py-2 rounded-xl bg-obsidian border border-rose-400/40 text-rose-300 text-xs font-bold cursor-pointer">Restaurar Padrão</button>
+          </div>
+        </div>
+
+        <div id="dev-item-form" class="hidden glass-panel rounded-2xl p-4 space-y-3 text-xs">
+          <div class="flex items-center justify-between">
+            <h3 id="dev-form-title" class="font-bold text-gold text-sm">Novo Produto</h3>
+            <button id="btn-dev-cancel-form" type="button" class="text-cream/70 hover:text-white cursor-pointer">Cancelar</button>
+          </div>
+          <input id="dev-edit-id" type="hidden" />
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <input id="dev-item-name" type="text" placeholder="Nome do produto" class="rounded-xl bg-obsidian border border-white/15 px-3 py-2 text-cream" />
+            <select id="dev-item-cat" class="rounded-xl bg-obsidian border border-white/15 px-3 py-2 text-cream"></select>
+            <input id="dev-item-price" type="number" step="0.10" min="0" placeholder="Preço (ex: 45.00)" class="rounded-xl bg-obsidian border border-white/15 px-3 py-2 text-cream" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <input id="dev-item-station" type="text" placeholder="Estação (ex: Sushiman, Quentes, Bar)" class="rounded-xl bg-obsidian border border-white/15 px-3 py-2 text-cream" />
+            <input id="dev-item-photo" type="url" placeholder="URL da foto do prato (opcional)" class="rounded-xl bg-obsidian border border-white/15 px-3 py-2 text-cream" />
+            <label class="flex items-center gap-2 rounded-xl bg-obsidian border border-white/15 px-3 py-2 cursor-pointer">
+              <input id="dev-item-highlight" type="checkbox" class="accent-lacquer" />
+              <span>Marcar como Destaque</span>
+            </label>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <label class="flex items-center gap-2 rounded-xl bg-obsidian border border-white/15 px-3 py-2 cursor-pointer">
+              <input id="dev-item-available" type="checkbox" checked class="accent-emerald-500" />
+              <span>Disponível no cardápio</span>
+            </label>
+            <div class="flex items-center text-[11px] text-cream/60 px-2">
+              Sem URL, o cardápio usa automaticamente a ilustração SVG artesanal da categoria.
+            </div>
+          </div>
+          <textarea id="dev-item-desc" rows="2" placeholder="Descrição do produto" class="w-full rounded-xl bg-obsidian border border-white/15 px-3 py-2 text-cream"></textarea>
+          <button id="btn-dev-save-item" type="button" class="px-5 py-2.5 rounded-xl bg-lacquer text-white font-bold cursor-pointer">Salvar Produto</button>
+        </div>
+
+        <div id="dev-catalog-list" class="space-y-2.5"></div>
+      </div>
+
+      <!-- Aba 2: Categorias -->
+      <div id="dev-tab-categories" class="dev-panel hidden space-y-4">
+        <div class="glass-panel rounded-2xl p-4 flex flex-wrap gap-2">
+          <input id="dev-new-cat-name" type="text" placeholder="Nova categoria (ex: SOBREMESAS)" class="flex-1 min-w-[200px] rounded-xl bg-obsidian border border-white/15 px-3 py-2 text-xs text-cream" />
+          <button id="btn-dev-add-cat" type="button" class="px-4 py-2 rounded-xl bg-gold text-obsidian text-xs font-extrabold cursor-pointer">Adicionar Categoria</button>
+        </div>
+        <div id="dev-categories-list" class="space-y-2"></div>
+      </div>
+
+      <!-- Aba 3: Comandas -->
+      <div id="dev-tab-orders" class="dev-panel hidden space-y-4">
+        <div id="staff-orders-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+
+      <!-- Aba 4: Configurações -->
+      <div id="dev-tab-settings" class="dev-panel hidden">
+        <div class="glass-panel rounded-2xl p-5 space-y-4 max-w-xl text-xs">
+          <div>
+            <label class="block text-gold font-bold mb-1">Nome do restaurante</label>
+            <input id="cfg-brand-name" type="text" class="w-full rounded-xl bg-obsidian border border-white/15 px-3 py-2 text-cream" />
+          </div>
+          <div>
+            <label class="block text-gold font-bold mb-1">WhatsApp (somente dígitos com DDD)</label>
+            <input id="cfg-whatsapp" type="text" class="w-full rounded-xl bg-obsidian border border-white/15 px-3 py-2 text-cream" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-gold font-bold mb-1">PIN do Console Dev</label>
+              <input id="cfg-pin" type="text" maxlength="8" class="w-full rounded-xl bg-obsidian border border-white/15 px-3 py-2 text-cream" />
+            </div>
+            <div>
+              <label class="block text-gold font-bold mb-1">Taxa de serviço (%)</label>
+              <input id="cfg-service-pct" type="number" min="0" max="30" step="1" class="w-full rounded-xl bg-obsidian border border-white/15 px-3 py-2 text-cream" />
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2 pt-2">
+            <button id="btn-save-settings" type="button" class="px-5 py-2.5 rounded-xl bg-emerald-600 text-white font-bold cursor-pointer">Salvar Configurações</button>
+            <button id="btn-reset-all-storage" type="button" class="px-4 py-2.5 rounded-xl bg-obsidian border border-rose-500/50 text-rose-300 font-bold cursor-pointer">Resetar Todo localStorage</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed top-4 right-4 z-[60] hidden rounded-2xl bg-grafite border border-gold/60 px-4 py-3 text-xs font-bold text-cream shadow-2xl"></div>
+
+  <!-- Impressão 80mm -->
+  <div id="receipt-80mm" class="hidden"></div>
+
+  <script>
+    const STORAGE = {
+      CART: 'ariranha_v6_cart',
+      LAST: 'ariranha_v6_last',
+      ORDERS: 'ariranha_v6_orders',
+      CATALOG: 'ariranha_v6_catalog',
+      CATEGORIES: 'ariranha_v6_categories',
+      SETTINGS: 'ariranha_v6_settings',
+    };
+
+    const STATUSES = ['Pendente', 'Em preparo', 'Pronto', 'Caixa / Pago'];
+    const DEFAULT_SETTINGS = {
+      brandName: 'SUSHI ARIRANHA',
+      whatsapp: '5517996521976',
+      pin: '1234',
+      servicePct: 10,
+    };
+
+    const DEFAULT_CATALOG = [
+      { id: 'fav-festival', cat: 'FAVORITO DA CASA', name: 'FESTIVAL EM CASA', price: 134.90, highlight: true, available: true, station: 'Sushiman', desc: '100 gr..sunomono,100 gr.de cev.de tilápia,100 grs.de...' },
+      { id: 'fav-rodizio', cat: 'FAVORITO DA CASA', name: 'RODÍZIO RESTAURANTE à VONTADE', price: 139.90, highlight: true, available: true, station: 'Salão / Sushiman', desc: 'entradas, pratos quentes e sushis' },
+      { id: 'ent-cev-salmao', cat: 'ENTRADAS', name: 'CEVICHE DE SALMÃO -', price: 105.00, highlight: false, available: true, station: 'Frios', desc: '400 grs. salmão em cubos marinado tempero especial.' },
+      { id: 'ent-cev-tilapia', cat: 'ENTRADAS', name: 'CEVICHE DE TILÁPIA -', price: 80.00, highlight: false, available: true, station: 'Frios', desc: '400 grs. tilápia em cubos marinado em tempero...' },
+      { id: 'ent-guioza', cat: 'ENTRADAS', name: 'GUIOZA PORÇÃO INTEIRA', price: 50.00, highlight: false, available: true, station: 'Quentes', desc: '6 unidades pastel recheado de carne bovina ou suino e...' },
+      { id: 'ent-rolinho', cat: 'ENTRADAS', name: 'ROLINHO PRIMAVERA PORÇÃO INTEIRA', price: 35.00, highlight: false, available: true, station: 'Quentes', desc: '6 mini rolinhos sabor queijo - Somente porção inteira' },
+      { id: 'ent-salada', cat: 'ENTRADAS', name: 'SALADA ARIRANHA', price: 40.00, highlight: false, available: true, station: 'Frios', desc: 'Alface,tomate,palmito, cebola roxa e filé de salmão' },
+      { id: 'ent-shimeji', cat: 'ENTRADAS', name: 'SHIMEJI -', price: 55.00, highlight: false, available: true, station: 'Quentes', desc: '200 grs. cogumelos puxado na manteiga' },
+      { id: 'ent-sunomono', cat: 'ENTRADAS', name: 'SUNOMONO - SOMENTE PORÇÃO INTEIRA', price: 35.00, highlight: false, available: true, station: 'Frios', desc: '150 grs. Pepino fatiado, gergelim e molho agridoce....' },
+      { id: 'hos-ariranha', cat: 'HOSSOMAKI PORÇÃO INTEIRA', name: 'HOSSOMAKI ARIRANHA', price: 35.00, highlight: false, available: true, station: 'Sushiman', desc: '8 unidades enrolado de salmão,kani,pepino e cream...' },
+      { id: 'hos-california', cat: 'HOSSOMAKI PORÇÃO INTEIRA', name: 'HOSSOMAKI CALIFÓRNIA', price: 35.00, highlight: false, available: true, station: 'Sushiman', desc: '8 unidades enrolado com pepino,fruta e cream cheese' },
+      { id: 'hos-kanimaki', cat: 'HOSSOMAKI PORÇÃO INTEIRA', name: 'HOSSOMAKI KANIMAKI', price: 30.00, highlight: false, available: true, station: 'Sushiman', desc: '8 unidades enrolado de kani e cream cheese' },
+      { id: 'hos-kappamaki', cat: 'HOSSOMAKI PORÇÃO INTEIRA', name: 'HOSSOMAKI KAPPAMAKI', price: 30.00, highlight: false, available: true, station: 'Sushiman', desc: '8 unidades enrolado com pepino e cream cheese' },
+      { id: 'hos-salmonaki', cat: 'HOSSOMAKI PORÇÃO INTEIRA', name: 'HOSSOMAKI SALMONAKI', price: 35.00, highlight: false, available: true, station: 'Sushiman', desc: '8 unidades enrolado de salmão e cream cheese' },
+      { id: 'nig-kani', cat: 'NIGUIRI', name: 'NIGUIRI KANI', price: 16.00, highlight: false, available: true, station: 'Sushiman', desc: '2 unidades de Kani' },
+      { id: 'nig-salmao', cat: 'NIGUIRI', name: 'NIGUIRI SALMÃO', price: 20.00, highlight: false, available: true, station: 'Sushiman', desc: '2 Unidades salmão moldado com arroz' },
+      { id: 'ura-california', cat: 'URAMAKI - PORÇÃO INTEIRA', name: 'URAMAKI CALIFÓRNIA', price: 35.00, highlight: false, available: true, station: 'Sushiman', desc: 'Kani,pepino,fruta e cream cheese - 8 unidades' },
+      { id: 'ura-kani', cat: 'URAMAKI - PORÇÃO INTEIRA', name: 'URAMAKI KANI', price: 30.00, highlight: false, available: true, station: 'Sushiman', desc: 'Kani e cream cheese - 8 unidades' },
+      { id: 'ura-salmao', cat: 'URAMAKI - PORÇÃO INTEIRA', name: 'URAMAKI SALMÃO', price: 35.00, highlight: false, available: true, station: 'Sushiman', desc: '8 unidades com cream cheese' },
+      { id: 'ura-tomate', cat: 'URAMAKI - PORÇÃO INTEIRA', name: 'URAMAKI TOMATE SECO', price: 30.00, highlight: false, available: true, station: 'Sushiman', desc: 'Tomate seco, rúcula e cream cheese - 8 unidades' },
+      { id: 'esp-hot-fila', cat: 'SUSHI ESPECIAL', name: 'HOT FILADÉLPHIA porção inteira', price: 35.00, highlight: true, available: true, station: 'Quentes', desc: '10 unidades de hot roll. Adicional de cream cheese...' },
+      { id: 'esp-joy-alho', cat: 'SUSHI ESPECIAL', name: 'JOY ALHO', price: 55.00, highlight: false, available: true, station: 'Sushiman', desc: '10 unidades bolinho de arroz, com alho e cream cheese' },
+      { id: 'esp-joy-camarao', cat: 'SUSHI ESPECIAL', name: 'JOY CAMARÃO', price: 70.00, highlight: true, available: true, station: 'Sushiman', desc: '10 unidades de bolinho de arroz envolto com salmão, cream...' },
+      { id: 'esp-joy-doritos', cat: 'SUSHI ESPECIAL', name: 'JOY DORITOS', price: 60.00, highlight: false, available: true, station: 'Sushiman', desc: '10 unidades bolinho de arroz com doritos e cream cheese' },
+      { id: 'esp-joy-fila', cat: 'SUSHI ESPECIAL', name: 'JOY FILADELPHIA', price: 60.00, highlight: true, available: true, station: 'Sushiman', desc: '10 unidades Bolinho de arroz com salmão batido.' },
+      { id: 'esp-joy-pimenta', cat: 'SUSHI ESPECIAL', name: 'JOY GELÉIA DE PIMENTA', price: 55.00, highlight: false, available: true, station: 'Sushiman', desc: '10 unidades bolinho de arroz com geléia de pimenta e...' },
+      { id: 'esp-joy-maracuja', cat: 'SUSHI ESPECIAL', name: 'JOY GELÉIA MARACUJÁ', price: 55.00, highlight: false, available: true, station: 'Sushiman', desc: '10 unidades bolinho de arroz com geléia de maracujá e...' },
+      { id: 'esp-joy-morango', cat: 'SUSHI ESPECIAL', name: 'JOY GELÉIA MORANGO', price: 55.00, highlight: false, available: true, station: 'Sushiman', desc: '10 unidades de bolinho de arroz com geléia de morango e...' },
+      { id: 'esp-joy-mexicano', cat: 'SUSHI ESPECIAL', name: 'JOY MEXICANO', price: 65.00, highlight: false, available: true, station: 'Sushiman', desc: 'Sem descrição visível no print original.' },
+      { id: 'esp-joy-pepino', cat: 'SUSHI ESPECIAL', name: 'JOY PEPINOMAK', price: 60.00, highlight: false, available: true, station: 'Sushiman', desc: '10 unidades de bolinho de arroz envolto pepino com filadelphia' },
+      { id: 'esp-joy-s1', cat: 'SUSHI ESPECIAL', name: 'JOY SALMÃO 1', price: 70.00, highlight: false, available: true, station: 'Sushiman', desc: '10 unidades de fatia de salmão com cream cheese e geléia SEM ARROZ' },
+      { id: 'esp-joy-s2', cat: 'SUSHI ESPECIAL', name: 'JOY SALMÃO 2', price: 70.00, highlight: false, available: true, station: 'Sushiman', desc: '10 unidades de fatia de salmão com cream cheese e alho tostado SEM ARROZ' },
+      { id: 'esp-joy-tomate', cat: 'SUSHI ESPECIAL', name: 'JOY TOMATE SECO', price: 55.00, highlight: false, available: true, station: 'Sushiman', desc: '10 unidades bolinho de arroz com tomate seco e rúcula' },
+      { id: 'sas-carpaccio', cat: 'SASHIMI', name: 'CARPACCIO', price: 90.00, highlight: false, available: true, station: 'Frios', desc: '20 fatias de salmão com molho especial' },
+      { id: 'sas-carpaccio-esp', cat: 'SASHIMI', name: 'CARPACCIO ESPECIAL', price: 95.00, highlight: true, available: true, station: 'Frios', desc: 'Cama de rucúla, tomate seco, alho,salmão e molho especial' },
+      { id: 'sas-salmao', cat: 'SASHIMI', name: 'SASHIMI DE SALMÃO', price: 90.00, highlight: false, available: true, station: 'Frios', desc: '16 fatias de salmão' },
+      { id: 'sas-tilapia', cat: 'SASHIMI', name: 'SASHIMI DE TILÁPIA', price: 70.00, highlight: false, available: true, station: 'Frios', desc: '16 fatias de tilápia' },
+      { id: 'sas-misto', cat: 'SASHIMI', name: 'SASHIMI MISTO', price: 80.00, highlight: false, available: true, station: 'Frios', desc: '8 fatias de salmão e 8 tilápia' },
+      { id: 'cmb-joy', cat: 'COMBOS', name: 'COMBO JOY', price: 65.00, highlight: false, available: true, station: 'Sushiman', desc: '6 fatias de sashimi de salmão,4 hossomaki e 4 Joy filadelphia' },
+      { id: 'cmb-p1', cat: 'COMBOS', name: 'COMBO PREMIUM 1', price: 85.00, highlight: false, available: true, station: 'Sushiman', desc: '5 sashimi de salmão,5 joy filadelphia,1mini temaki filadelphia,50 grs.. de sunomono, 50 grs. ceviche de tilápia ESSE COMBO PODE SER FEITO SEM ARROZ. CONSULTE VALOR.' },
+      { id: 'cmb-p2', cat: 'COMBOS', name: 'COMBO PREMIUM 2', price: 85.00, highlight: false, available: true, station: 'Sushiman', desc: '5 sashimi de salmão, 5 joy filadelphia, 6 hot roll,6 Hossomaki salmão' },
+      { id: 'cmb-p4', cat: 'COMBOS', name: 'COMBO PREMIUM 4', price: 85.00, highlight: false, available: true, station: 'Sushiman', desc: '5 hossomaki salmão. 5 hot filadelphia,5 uramaki de salmão, 2 niguiris' },
+      { id: 'cmb-salmao', cat: 'COMBOS', name: 'COMBO SALMÃO', price: 55.00, highlight: false, available: true, station: 'Sushiman', desc: '6 fatias de sashimi de salmão,4 hossomaki e 1 niguiri' },
+      { id: 'cmb-salmao-hot', cat: 'COMBOS', name: 'COMBO SALMÃO HOT', price: 55.00, highlight: false, available: true, station: 'Sushiman', desc: '6 fatias de sashimi de salmão, 4 hot roll e 1 niguiri' },
+      { id: 'cmb-tem4', cat: 'COMBOS', name: 'COMBO TEMAKI 4', price: 85.00, highlight: false, available: true, station: 'Sushiman', desc: '6 fatias de sashimi de salmão, 4 hossomaki,1 niguiri e 1 Temaki filadelphia' },
+      { id: 'cmb-tem7', cat: 'COMBOS', name: 'COMBO TEMAKI HOT 7', price: 85.00, highlight: false, available: true, station: 'Sushiman', desc: '6 fatias de sashimi de salmão, 4 hot roll, 1 niguiri e 1 temaki hot' },
+      { id: 'cdn-2', cat: 'COMBINADOS', name: 'COMBINADO 2', price: 160.00, highlight: false, available: true, station: 'Sushiman', desc: '14 Hossomaki,2 uramaki califórnia,2 uramaki tomate seco,2 joy filadelphia,4 hot rolls, 16 fatias de sashimi de salmão' },
+      { id: 'cdn-3', cat: 'COMBINADOS', name: 'COMBINADO 3', price: 170.00, highlight: false, available: true, station: 'Sushiman', desc: '10 Joy variados -sabor tomate seco,alho, geléia de pimenta e filadelphia. 15 hot rolls, 16 fatias de sahimi de salmão' },
+      { id: 'cdn-4', cat: 'COMBINADOS', name: 'COMBINADO 4', price: 160.00, highlight: false, available: true, station: 'Sushiman', desc: '8 Hossomaki de Kani,8 Joy variados,10 Hot rolls,8uramaki de salmão,8 fatias de sashimi de salmão' },
+      { id: 'cdn-5', cat: 'COMBINADOS', name: 'COMBINADO 5', price: 160.00, highlight: false, available: true, station: 'Sushiman', desc: '10 sashimi de salmão,8 hossomaki de salmão,2 guioza,3 joy filadelphia,3 joy geléia de pimenta,, 4 uramaki tomate seco,6 hot rolls, 4 harumaki de queijo.' },
+      { id: 'cdn-6', cat: 'COMBINADOS', name: 'COMBINADO 6', price: 160.00, highlight: false, available: true, station: 'Sushiman', desc: '5 hossomaki de Kani,5 hossomaki de salmão, 5 joy geléia de pimenta, 5 joy filadelphia,10 hot rolls, 10 sashimi de salmão' },
+      { id: 'cdn-prem', cat: 'COMBINADOS', name: 'COMBINADO PREMIUM', price: 220.00, highlight: true, available: true, station: 'Sushiman', desc: '20 FATIAS DE SAHIMI E 20 JOY VARIADOS' },
+      { id: 'poke-monte', cat: 'POKE', name: 'MONTE SEU POKE', price: 0, highlight: true, available: true, station: 'Frios', modifier: 'poke', desc: 'Escolha 4 sabores para montar as partes de seu poke! Cada sabor possui um valor diferente.' },
+      { id: 'tem-california', cat: 'TEMAKI', name: 'TEMAKI CALIFÓRNIA', price: 40.00, highlight: false, available: true, station: 'Sushiman', desc: 'Kani, pepino, fruta e cream cheese e gohan' },
+      { id: 'tem-cam-emp', cat: 'TEMAKI', name: 'TEMAKI CAMARÃO EMPANADO', price: 55.00, highlight: false, available: true, station: 'Quentes', desc: 'Camarão empanado e frito, cream cheese e cebolinha e gohan' },
+      { id: 'tem-cam-hot', cat: 'TEMAKI', name: 'TEMAKI CAMARÃO HOT', price: 55.00, highlight: false, available: true, station: 'Quentes', desc: 'Camarão com crem cheese e gohan e cebolinha (Temaki empanado e frito)' },
+      { id: 'tem-fila', cat: 'TEMAKI', name: 'TEMAKI FILADÉLPHIA', price: 42.00, highlight: true, available: true, station: 'Sushiman', desc: 'Salmão batido com cream cheese e cebolinha e gohan' },
+      { id: 'tem-hot', cat: 'TEMAKI', name: 'TEMAKI HOT', price: 45.00, highlight: false, available: true, station: 'Quentes', desc: 'Salmão batido com cream cheese e cebolinha, gohan...' },
+      { id: 'tem-hot-cort', cat: 'TEMAKI', name: 'TEMAKI HOT CORTADO', price: 53.00, highlight: false, available: true, station: 'Quentes', desc: 'Salmão batido com cream cheese e cebolinha, empanad...' },
+      { id: 'tem-kani', cat: 'TEMAKI', name: 'TEMAKI KANI', price: 35.00, highlight: false, available: true, station: 'Sushiman', desc: 'Kani, pepino cream cheese e cebolinha e gohan e gohan' },
+      { id: 'tem-mex', cat: 'TEMAKI', name: 'TEMAKI MEXICANO', price: 50.00, highlight: false, available: true, station: 'Sushiman', desc: 'Salmão grelhado levemente apimentado com cream...' },
+      { id: 'tem-sal-crispy', cat: 'TEMAKI', name: 'TEMAKI SALMÃO CRISPY', price: 45.00, highlight: false, available: true, station: 'Quentes', desc: 'Cubos de salmão empanado e frito, cream cheese e cebolinh...' },
+      { id: 'tem-sal-cubos', cat: 'TEMAKI', name: 'TEMAKI SALMÃO EM CUBOS', price: 47.00, highlight: false, available: true, station: 'Sushiman', desc: 'Salmão em cubos, cream cheese e cebolinha e gohan' },
+      { id: 'tem-sal-grel', cat: 'TEMAKI', name: 'TEMAKI SALMÃO GRELHADO', price: 45.00, highlight: false, available: true, station: 'Quentes', desc: 'Salmão grelhado, cream cheese e cebolinha e gohan' },
+      { id: 'tem-sem-arroz', cat: 'TEMAKI', name: 'TEMAKI SEM ARROZ', price: 69.90, highlight: false, available: true, station: 'Sushiman', desc: 'Filadelphia ou cubos de salmão' },
+      { id: 'tem-shimeji', cat: 'TEMAKI', name: 'TEMAKI SHIMEJI', price: 42.00, highlight: false, available: true, station: 'Quentes', desc: 'Shimeji,cream cheese e cebolinha e gohan' },
+      { id: 'tem-til', cat: 'TEMAKI', name: 'TEMAKI TILÁPIA', price: 38.00, highlight: false, available: true, station: 'Sushiman', desc: 'Batido de tilápia com cream cheese e cebolinha e gohan' },
+      { id: 'tem-til-crispy', cat: 'TEMAKI', name: 'TEMAKI TILÁPIA CRISPY', price: 40.00, highlight: false, available: true, station: 'Quentes', desc: 'Cubos de tilápia com cream cheese, gohan empanado e frito' },
+      { id: 'tem-til-hot', cat: 'TEMAKI', name: 'TEMAKI TILÁPIA HOT', price: 40.00, highlight: false, available: true, station: 'Quentes', desc: 'Batido de tilápia com cream cheese e cebolinha ,gohan empanado e frito...' },
+      { id: 'tem-tomate', cat: 'TEMAKI', name: 'TEMAKI TOMATE SECO COM RÚCULA', price: 38.00, highlight: false, available: true, station: 'Sushiman', desc: 'Tomate seco, rucúla cream cheese e gohan' },
+      { id: 'peixe-combo', cat: 'PRATOS À LA CARTE COM PEIXE', name: 'COMBO TILÁPIA', price: 129.90, highlight: false, available: true, station: 'Quentes', desc: 'Acompanha arroz, salada e fritas - Serve 2 pessoas' },
+      { id: 'peixe-mushiaki', cat: 'PRATOS À LA CARTE COM PEIXE', name: 'MUSHIAKI', price: 69.90, highlight: false, available: true, station: 'Quentes', desc: '1 Filé de tilápia assada no papeloti com legumes. Acompanha arroz, salada e...' },
+      { id: 'peixe-posta', cat: 'PRATOS À LA CARTE COM PEIXE', name: 'POSTA DE SALMÃO GRELHADO', price: 64.90, highlight: false, available: true, station: 'Quentes', desc: '200 GRS' },
+      { id: 'peixe-parm', cat: 'PRATOS À LA CARTE COM PEIXE', name: 'SALMÃO À PARMEGIANA', price: 74.90, highlight: false, available: true, station: 'Quentes', desc: 'Posta de salmão 200 grs, coberto com queijo e molho...' },
+      { id: 'peixe-cam', cat: 'PRATOS À LA CARTE COM PEIXE', name: 'SALMÃO AO MOLHO DE CAMARÃO', price: 75.90, highlight: false, available: true, station: 'Quentes', desc: 'Posta de salmão 200 grs. arroz, salada e batata frita' },
+      { id: 'peixe-gorg', cat: 'PRATOS À LA CARTE COM PEIXE', name: 'SALMÃO COM GORGONZOLA', price: 77.90, highlight: false, available: true, station: 'Quentes', desc: 'Posta de salmão 200 grs. com cobertura de queijo gorgonzol...' },
+      { id: 'peixe-crispy', cat: 'PRATOS À LA CARTE COM PEIXE', name: 'SALMÃO CRISPY', price: 72.90, highlight: false, available: true, station: 'Quentes', desc: 'Posta de salmão 200 grs.,empanada e frita arroz,...' },
+      { id: 'peixe-grel', cat: 'PRATOS À LA CARTE COM PEIXE', name: 'SALMÃO GRELHADO', price: 71.90, highlight: false, available: true, station: 'Quentes', desc: 'Posta de salmão 200 grs. arroz, salada e batata frita' },
+      { id: 'peixe-grel2', cat: 'PRATOS À LA CARTE COM PEIXE', name: 'SALMÃO GRELHADO 2', price: 71.90, highlight: false, available: true, station: 'Quentes', desc: 'Posta de salmão 200 grs.,salada e batata frita' },
+      { id: 'peixe-coco', cat: 'PRATOS À LA CARTE COM PEIXE', name: 'SALMÃO GRELHADO AO MOLHO DE LEITE DE COCO ...', price: 72.90, highlight: false, available: true, station: 'Quentes', desc: 'Posta de salmão 200 grs. arroz, salada e batata frita' },
+      { id: 'peixe-strog', cat: 'PRATOS À LA CARTE COM PEIXE', name: 'STROGONOFF CAMARÃO', price: 71.90, highlight: false, available: true, station: 'Quentes', desc: 'Acompanha arroz e batata frita' },
+      { id: 'peixe-til-parm', cat: 'PRATOS À LA CARTE COM PEIXE', name: 'TILÁPIA A PARMEGIANA', price: 65.90, highlight: false, available: true, station: 'Quentes', desc: 'Filé de tilápia empanada e frita coberta com queijo e...' },
+      { id: 'peixe-til-cam', cat: 'PRATOS À LA CARTE COM PEIXE', name: 'TILÁPIA AO MOLHO DE CAMARÃO', price: 67.90, highlight: false, available: true, station: 'Quentes', desc: 'Filé de tilápia empanada e frita ,arroz, salada e batata frita' },
+      { id: 'peixe-til-crispy', cat: 'PRATOS À LA CARTE COM PEIXE', name: 'TILÁPIA CRISPY', price: 62.90, highlight: false, available: true, station: 'Quentes', desc: 'Filé de tilápia empanada e frita ,arroz, salada e batata frita' },
+      { id: 'peixe-til-grel', cat: 'PRATOS À LA CARTE COM PEIXE', name: 'TILÁPIA GRELHADA', price: 62.90, highlight: false, available: true, station: 'Quentes', desc: 'Filé de tilápia grelhada com cebola, arroz, salada e batata frita' },
+      { id: 'carne-grel', cat: 'Á LA CARTE CARNE E FRANGO', name: 'EXECUTIVO CARNE GRELHADO', price: 55.90, highlight: false, available: true, station: 'Quentes', desc: 'Coxão mole, Acompanha arroz,salada e fritas' },
+      { id: 'carne-parm', cat: 'Á LA CARTE CARNE E FRANGO', name: 'EXECUTIVO CARNE PARMEGIANA', price: 55.90, highlight: false, available: true, station: 'Quentes', desc: 'Coxão mole, com queijo e molho, acompanha arroz, salada e fritas' },
+      { id: 'frango-parm', cat: 'Á LA CARTE CARNE E FRANGO', name: 'EXECUTIVO FRANGO À PARMEGIANA', price: 51.90, highlight: false, available: true, station: 'Quentes', desc: 'Acompanha arroz, salada e fritas.' },
+      { id: 'frango-grel', cat: 'Á LA CARTE CARNE E FRANGO', name: 'EXECUTIVO FRANGO GRELHADO', price: 51.90, highlight: false, available: true, station: 'Quentes', desc: 'Acompanha arroz, feijão salada e fritas' },
+      { id: 'frango-strog', cat: 'Á LA CARTE CARNE E FRANGO', name: 'STROGONOFF DE FRANGO', price: 51.90, highlight: false, available: true, station: 'Quentes', desc: 'Acompanha arroz e batata palha' },
+      { id: 'por-aneis', cat: 'PORÇÕES', name: 'ANÉIS DE CEBOLA -', price: 45.00, highlight: false, available: true, station: 'Quentes', desc: 'Anéis de cebola empanada e frita' },
+      { id: 'por-batatas', cat: 'PORÇÕES', name: 'BATATAS FRITAS -', price: 40.00, highlight: false, available: true, station: 'Quentes', desc: 'Batata frita -' },
+      { id: 'por-mini-past', cat: 'PORÇÕES', name: 'MINI PASTÉIS VARIADOS', price: 60.00, highlight: false, available: true, station: 'Quentes', desc: '15 unidades de mini pastéis, sabores: queijo,frango,carne...' },
+      { id: 'por-mini-cam', cat: 'PORÇÕES', name: 'MINI TEMAKI CAMARÃO', price: 90.00, highlight: false, available: true, station: 'Sushiman', desc: '10 unidades de mini temaki' },
+      { id: 'por-mini-fila', cat: 'PORÇÕES', name: 'MINI TEMAKI FILADÉLPHIA', price: 70.00, highlight: false, available: true, station: 'Sushiman', desc: '10 unidades de mini temaki.' },
+      { id: 'por-mini-hot', cat: 'PORÇÕES', name: 'MINI TEMAKI HOT', price: 75.00, highlight: false, available: true, station: 'Quentes', desc: '10 unidades de mini temaki empanado e frito' },
+      { id: 'por-lula', cat: 'PORÇÕES', name: 'PORÇÃO LULA A DORE -', price: 120.00, highlight: false, available: true, station: 'Quentes', desc: 'Lula empanada servida com molho especial' },
+      { id: 'por-salmao', cat: 'PORÇÕES', name: 'PORÇÃO SALMÃO CRISPY', price: 105.00, highlight: false, available: true, station: 'Quentes', desc: '400 grsalmão em cubo com molho especial' },
+      { id: 'por-tilapia', cat: 'PORÇÕES', name: 'PORÇÃO TILÁPIA', price: 0, highlight: false, available: true, station: 'Quentes', desc: '400 grs. tilápia empanada e frito com molho especial (preço pendente no print)' },
+      { id: 'por-pendente-80', cat: 'PORÇÕES', name: 'Item pendente R$ 80,00', price: 80.00, highlight: false, available: true, station: 'Quentes', desc: 'Nome cortado no topo da captura da 3ª leva (editável no Dev).' },
+      { id: 'yak-carne', cat: 'YAKISOBA', name: 'YAKISSOBA DE CARNE', price: 50.00, highlight: false, available: true, station: 'Quentes', desc: '500 grs. Macarrão, carne legumes , gergelim, cebolinha e molho especial' },
+      { id: 'yak-frango', cat: 'YAKISOBA', name: 'YAKISSOBA FRANGO', price: 50.00, highlight: false, available: true, station: 'Quentes', desc: '500 grs Macarrão, frango, legumes,gergelim, cebolinha e molho...' },
+      { id: 'yak-misto', cat: 'YAKISOBA', name: 'YAKISSOBA MISTO', price: 65.00, highlight: true, available: true, station: 'Quentes', desc: '500 grs Macarrão com legumes, carne e frango,cebolinha, gergelim e molho...' },
+      { id: 'bur-sushi', cat: 'SUSHI BURGUER E SUSHI DOG', name: 'SUSHI BURGUER', price: 64.90, highlight: false, available: true, station: 'Sushiman', desc: 'Pão de arroz com 1 recheio.' },
+      { id: 'dog-sushi', cat: 'SUSHI BURGUER E SUSHI DOG', name: 'SUSHI DOG', price: 64.90, highlight: false, available: true, station: 'Sushiman', desc: 'HOT ROLL COM 1 RECHEIO, CREAM CHEESE, TARE, GELÉIA DE...' },
+      // BEBIDAS: valores próprios, sem pré-seleção
+      { id: 'beb-agua', cat: 'BEBIDAS', name: 'ÁGUA PRATA', price: 7.50, highlight: false, available: true, station: 'Bar', modifier: 'drink_unit', desc: 'Válido somente restaurante' },
+      { id: 'beb-agua-gas', cat: 'BEBIDAS', name: 'ÁGUA PRATA COM GAS', price: 8.00, highlight: false, available: true, station: 'Bar', modifier: 'drink_unit', desc: 'Válido somente restaurante' },
+      { id: 'beb-caipi', cat: 'BEBIDAS', name: 'CAIPIRINHA DE VODKA', price: 30.00, highlight: false, available: true, station: 'Bar', modifier: 'drink_flavor', flavors: ['MORANGO', 'FRUTAS VERMELHAS', 'ABACAXI'], desc: 'Sabores: morango,frutas vermelhas,abacaxi, abacaxi...' },
+      { id: 'beb-cerveja', cat: 'BEBIDAS', name: 'CERVEJAS', price: 16.00, highlight: false, available: true, station: 'Bar', modifier: 'drink_unit', desc: 'Antarctica 600' },
+      { id: 'beb-suco-copo', cat: 'BEBIDAS', name: 'COPO SUCO POLPAS', price: 15.00, highlight: false, available: true, station: 'Bar', modifier: 'drink_flavor', flavors: ['LARANJA', 'LIMÃO', 'ACEROLA', 'MORANGO', 'FRUTAS VERMELHAS'], desc: 'Sabores: laranja,limão,acerola,morango,frutas...' },
+      { id: 'beb-gelo', cat: 'BEBIDAS', name: 'GELO E LIMÃO', price: 2.00, highlight: false, available: true, station: 'Bar', modifier: 'drink_unit', desc: 'Gelo e limão para acompanhamento.' },
+      { id: 'beb-jarra', cat: 'BEBIDAS', name: 'JARRA SUCO POLPA 1 LITRO', price: 25.00, highlight: false, available: true, station: 'Bar', modifier: 'drink_flavor', flavors: ['LARANJA', 'LIMÃO', 'ACEROLA', 'MORANGO', 'FRUTAS VERMELHAS'], desc: 'Jarra de suco de polpa 1 litro.' },
+      { id: 'beb-refri', cat: 'BEBIDAS', name: 'REFRIGERANTE LATA', price: 0, highlight: true, available: true, station: 'Bar', modifier: 'refri', desc: 'coca,guaraná,spryte, schweppes,fanta laranja,água tônica, coca 0 - cada refrigerante 7,50' },
+      { id: 'beb-sakeritas', cat: 'BEBIDAS', name: 'SAKERITAS', price: 30.00, highlight: false, available: true, station: 'Bar', modifier: 'drink_flavor', flavors: ['MORANGO', 'FRUTAS VERMELHAS', 'ABACAXI'], desc: 'Sabores: morango,frutas vermelhas,abacaxi, abacaxi...' },
+    ];
+
+    const REFRI_OPTIONS = [
+      { label: 'COCA', extra: 8.00 },
+      { label: 'COCA 0', extra: 8.00 },
+      { label: 'FANTA LARANJA', extra: 8.00 },
+      { label: 'SCHWEPPES', extra: 8.00 },
+      { label: 'SPRITE', extra: 8.00 },
+      { label: 'LIMONETO', extra: 9.00 },
+      { label: 'TÔNICA', extra: 9.50 },
+      { label: 'GUARANÁ', extra: 8.00 },
+    ];
+
+    const POKE_BASES = [
+      { label: 'FOLHAS (ALFACE,RÚCULA) MOLHO PONZU', extra: 0 },
+      { label: 'GOHAN ,CREAM CHEESE E MOLHO PONZU', extra: 0 },
+    ];
+
+    const POKE_INGREDIENTS = [
+      { label: 'FILADÉLFIA', extra: 15.00 },
+      { label: 'SALMÃO EM CUBOS', extra: 15.00 },
+      { label: 'MEXICANO', extra: 15.00 },
+      { label: 'SALMÃO CRISPY', extra: 15.00 },
+      { label: 'CEVICHE DE TILÁPIA', extra: 15.00 },
+      { label: 'SHIMEJI', extra: 15.00 },
+      { label: 'CREAM CHEESE', extra: 15.00 },
+      { label: 'SALMÃO GRELHADO', extra: 15.00 },
+      { label: 'TILÁPIA CRISPY', extra: 15.00 },
+      { label: 'CAMARÃO', extra: 22.00 },
+      { label: 'SUNOMONO', extra: 10.00 },
+      { label: 'CEBOLA CRISPY', extra: 10.00 },
+      { label: 'COUVE CRISPY', extra: 10.00 },
+      { label: 'DORITOS', extra: 10.00 },
+      { label: 'TOMATE SECO', extra: 10.00 },
+      { label: 'CENOURA RALADA', extra: 10.00 },
+      { label: 'MANGA', extra: 10.00 },
+      { label: 'GELÉIA DE PIMENTA', extra: 10.00 },
+      { label: 'GELÉIA DE MORANGO', extra: 10.00 },
+      { label: 'GELÉIA DE MARACUJÁ', extra: 10.00 },
+      { label: 'ALHO TOSTADO', extra: 10.00 },
+    ];
+
+    const POKE_EXTRAS = [
+      { label: 'NORI (ALGA) 6 pedaços 2 grs.', extra: 15.00 },
+      { label: 'ADAPTADOR PARA HASHI', extra: 1.00 },
+    ];
+
+    function readJSON(k, fallback) {
+      try {
+        const raw = localStorage.getItem(k);
+        if (!raw) return fallback;
+        const parsed = JSON.parse(raw);
+        return parsed ?? fallback;
+      } catch {
+        return fallback;
+      }
+    }
+    function writeJSON(k, v) {
+      try { localStorage.setItem(k, JSON.stringify(v)); } catch {}
+    }
+    function brl(n) {
+      return Number(n || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => el.classList.add('hidden'), 3200);
+    }
+
+    function isDrinkItem(item) {
+      return item && (item.cat === 'BEBIDAS' || ['refri', 'drink_unit', 'drink_flavor'].includes(item.modifier));
+    }
+
+    function buildSvgThumb(cat) {
+      const c = String(cat || '');
+      if (c.includes('POKE')) {
+        return `<svg viewBox="0 0 64 64" class="w-14 h-14"><path d="M10 34h44c0 12-9 20-22 20S10 46 10 34z" fill="#27252F" stroke="#D4A843" stroke-width="2"/><circle cx="26" cy="28" r="7" fill="#E87A4D"/><circle cx="39" cy="29" r="6" fill="#5EA85E"/><circle cx="33" cy="22" r="5" fill="#F2C14E"/></svg>`;
+      }
+      if (c.includes('TEMAKI')) {
+        return `<svg viewBox="0 0 64 64" class="w-14 h-14"><path d="M14 14l38 14-26 24z" fill="#1E2923" stroke="#D4A843" stroke-width="2"/><circle cx="38" cy="28" r="8" fill="#E87A4D"/><circle cx="42" cy="31" r="3" fill="#F5F1E8"/></svg>`;
+      }
+      if (c.includes('BEBIDAS')) {
+        return `<svg viewBox="0 0 64 64" class="w-14 h-14"><rect x="20" y="12" width="24" height="40" rx="5" fill="#D91E36" stroke="#D4A843" stroke-width="2"/><line x1="20" y1="22" x2="44" y2="22" stroke="#F5F1E8" stroke-width="2"/></svg>`;
+      }
+      return `<svg viewBox="0 0 64 64" class="w-14 h-14"><circle cx="32" cy="32" r="20" fill="#16161B" stroke="#D4A843" stroke-width="2"/><circle cx="32" cy="32" r="13" fill="#F5F1E8"/><circle cx="32" cy="32" r="8" fill="#E87A4D"/><circle cx="32" cy="32" r="3.5" fill="#D91E36"/></svg>`;
+    }
+
+    function renderDishArtwork(item) {
+      const safeName = String(item.name || 'Prato').replace(/"/g, '&quot;');
+      if (item.photoUrl && String(item.photoUrl).trim()) {
+        const url = String(item.photoUrl).trim().replace(/"/g, '&quot;');
+        return `<img src="${url}" alt="${safeName}" class="w-20 h-20 rounded-xl object-cover border border-gold/30 shrink-0 bg-obsidian" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" /><div class="hidden w-20 h-20 rounded-xl border border-gold/25 bg-obsidian items-center justify-center shrink-0">${buildSvgThumb(item.cat)}</div>`;
+      }
+      return `<div class="w-20 h-20 rounded-xl border border-gold/25 bg-obsidian flex items-center justify-center shrink-0">${buildSvgThumb(item.cat)}</div>`;
+    }
+
+    let settings = { ...DEFAULT_SETTINGS, ...readJSON(STORAGE.SETTINGS, {}) };
+    let rawCatalog = readJSON(STORAGE.CATALOG, DEFAULT_CATALOG);
+    let catalog = Array.isArray(rawCatalog) && rawCatalog.length ? rawCatalog : DEFAULT_CATALOG.map((i) => ({ ...i }));
+    let rawCategories = readJSON(STORAGE.CATEGORIES, null);
+    let categories = Array.isArray(rawCategories) && rawCategories.length
+      ? rawCategories
+      : [...new Set(catalog.map((i) => i.cat))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+    let cart = readJSON(STORAGE.CART, []);
+    let orders = readJSON(STORAGE.ORDERS, [
+      {
+        id: 'AR-204',
+        mode: 'Mesa 04',
+        time: '20:10',
+        status: 'Em preparo',
+        payment: 'Caixa (Salão/Mesa)',
+        notes: 'Sem wasabi',
+        items: [
+          { name: 'RODÍZIO RESTAURANTE à VONTADE', qty: 2, base: 139.90, extra: 0, station: 'Salão / Sushiman' },
+          { name: 'REFRIGERANTE LATA (COCA)', qty: 2, base: 0, extra: 8.00, station: 'Bar' },
+        ],
+        subtotal: 279.80,
+        addons: 16.00,
+        service: 29.58,
+        total: 325.38,
+      },
+    ]);
+
+    let activeCat = 'TODOS';
+    let onlyHighlights = false;
+    let searchTerm = '';
+    let selectedPayment = 'Caixa (Salão/Mesa)';
+    let currentModifierItem = null;
+    let lastGeneratedWaUrl = '';
+    let devCatFilter = 'TODOS';
+
+    const modeSelect = document.getElementById('mode-select');
+
+    function applyBranding() {
+      document.querySelector('header h1').textContent = settings.brandName || 'SUSHI ARIRANHA';
+      const waLink = document.getElementById('header-wa-link');
+      const digits = (settings.whatsapp || '5517996521976').replace(/\D/g, '');
+      waLink.href = `https://wa.me/${digits}`;
+      waLink.textContent = `WhatsApp • (${digits.slice(2, 4) || '17'}) ${digits.slice(4) || '99652-1976'}`;
+      document.getElementById('service-fee-label').textContent =
+        `Incluir taxa de serviço / comanda (${settings.servicePct}% no salão)`;
+    }
+
+    function getMode() { return modeSelect.value; }
+    function syncMode() {
+      const m = getMode();
+      document.getElementById('mode-url-badge').textContent = m;
+      document.getElementById('cart-mode-tag').textContent = `• ${m}`;
+      document.getElementById('checkout-mode-label').textContent = `Atendimento: ${m}`;
+      renderTotals();
+      updateWhatsAppPreview();
+    }
+
+    function renderCategoryTabs() {
+      const tabs = document.getElementById('category-tabs');
+      const list = ['TODOS', ...categories];
+      if (activeCat !== 'TODOS' && !categories.includes(activeCat)) activeCat = 'TODOS';
+      tabs.innerHTML = list.map((cat) => `
+        <button type="button" data-cat="${cat}" class="cat-tab px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap cursor-pointer transition ${
+          cat === activeCat ? 'bg-lacquer text-white' : 'bg-grafite text-cream/80 border border-white/10 hover:border-gold/40'
+        }">${cat}</button>
+      `).join('');
+      tabs.querySelectorAll('.cat-tab').forEach((b) => b.addEventListener('click', () => {
+        activeCat = b.dataset.cat;
+        renderCategoryTabs();
+        renderMenu();
+      }));
+    }
+
+    function renderMenu() {
+      const q = searchTerm.trim().toLowerCase();
+      const filtered = catalog.filter((item) => {
+        if (item.available === false) return false;
+        if (activeCat !== 'TODOS' && item.cat !== activeCat) return false;
+        if (onlyHighlights && !item.highlight) return false;
+        if (q && !`${item.name} ${item.desc} ${item.cat}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      const grouped = {};
+      filtered.forEach((item) => {
+        if (!grouped[item.cat]) grouped[item.cat] = [];
+        grouped[item.cat].push(item);
+      });
+
+      const cats = Object.keys(grouped).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+      const container = document.getElementById('menu-sections');
+      if (!cats.length) {
+        container.innerHTML = '<div class="glass-panel rounded-2xl p-8 text-center text-sm text-cream/70">Nenhum item encontrado com esse filtro.</div>';
+        return;
+      }
+
+      container.innerHTML = cats.map((cat) => {
+        const items = [...grouped[cat]].sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
+        return `
+          <section class="space-y-3">
+            <div class="flex items-center justify-between border-b border-gold/25 pb-2">
+              <h2 class="font-display text-2xl sm:text-3xl font-bold text-cream">${cat}</h2>
+              <span class="text-xs text-gold font-semibold">${items.length} itens</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+              ${items.map((item) => `
+                <article class="glass-panel rounded-2xl p-4 flex flex-col justify-between gap-3">
+                  <div class="flex items-start gap-3.5">
+                    ${renderDishArtwork(item)}
+                    <div class="space-y-1.5 flex-1 min-w-0">
+                      <div class="flex items-start justify-between gap-2">
+                        <h3 class="font-bold text-sm sm:text-base text-cream leading-snug">${item.name}</h3>
+                        <span class="text-sm font-extrabold text-gold whitespace-nowrap">
+                          ${item.modifier === 'refri' ? 'Opções' : (item.modifier === 'poke' ? 'Monte' : (Number(item.price) > 0 ? brl(item.price) : 'Consultar'))}
+                        </span>
+                      </div>
+                      <p class="text-xs text-cream/70 leading-relaxed">${item.desc}</p>
+                      <div class="flex flex-wrap gap-1.5 pt-0.5">
+                        ${item.highlight ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-lacquer/25 border border-lacquer/60 text-rose-200">★ Destaque</span>' : ''}
+                        <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-obsidian border border-white/10 text-cream/70">${item.station || 'Salão'}</span>
+                      </div>
+                    </div>
+                  </div>
+                  <button type="button" data-id="${item.id}" class="btn-add-item w-full py-2.5 rounded-xl bg-lacquer hover:bg-lacquerDeep text-white text-xs sm:text-sm font-bold transition cursor-pointer">
+                    ${isDrinkItem(item) ? 'Escolher bebida' : 'Ver detalhes & Personalizar'}
+                  </button>
+                </article>
+              `).join('')}
+            </div>
+          </section>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.btn-add-item').forEach((btn) => btn.addEventListener('click', () => {
+        const item = catalog.find((c) => c.id === btn.dataset.id);
+        if (item) openModifierModal(item);
+      }));
+    }
+
+    function extractComponents(item) {
+      if (Array.isArray(item.components) && item.components.length) return item.components;
+      const raw = String(item.desc || '');
+      const cleaned = raw
+        .replace(/\(.*?\)/g, ' ')
+        .replace(/\b\d+\s*(grs?|g|unidades?|fatias?|porção)\b/gi, ' ')
+        .replace(/\b(acompanha|servida?|com|de|e|em|no|na|porção inteira|somente)\b/gi, ' ');
+      const parts = cleaned
+        .split(/[,;/+.]/)
+        .map((p) => p.replace(/\.{2,}$/g, '').trim())
+        .filter((p) => p.length >= 2 && p.length <= 36);
+      const unique = [...new Set(parts)];
+      if (unique.length) return unique.slice(0, 8);
+      if (item.cat.includes('CARNE') || item.cat.includes('FRANGO')) return ['Arroz', 'Feijão', 'Salada', 'Batata frita', 'Molho'];
+      if (item.cat.includes('PEIXE')) return ['Arroz', 'Salada', 'Batata frita', 'Limão', 'Molho'];
+      if (item.cat.includes('YAKISOBA')) return ['Macarrão', 'Legumes', 'Gergelim', 'Cebolinha', 'Molho shoyu'];
+      return ['Arroz / Gohan', 'Cream cheese', 'Cebolinha', 'Gergelim', 'Shoyu'];
+    }
+
+    function openModifierModal(item) {
+      currentModifierItem = item;
+      const drink = isDrinkItem(item);
+
+      document.getElementById('mod-kicker').textContent = drink ? 'Bebidas • Seleção Livre' : 'Detalhes & Composição';
+      document.getElementById('mod-title').textContent = item.name;
+      document.getElementById('mod-desc').textContent = item.desc;
+      document.getElementById('mod-note').value = '';
+
+      const warn = document.getElementById('mod-warning');
+      if (item.modifier === 'refri') {
+        warn.textContent = 'Aviso do cardápio original: a descrição cita 7,50 por lata, mas as opções obrigatórias aplicam adicionais de + R$ 8,00 a + R$ 9,50.';
+        warn.classList.remove('hidden');
+      } else {
+        warn.classList.add('hidden');
+      }
+
+      const compWrap = document.getElementById('mod-components-wrap');
+      const compBox = document.getElementById('mod-components');
+
+      if (drink) {
+        compWrap.classList.add('hidden');
+        compBox.innerHTML = '';
+      } else {
+        compWrap.classList.remove('hidden');
+        const comps = extractComponents(item);
+        compBox.innerHTML = comps.map((comp, idx) => `
+          <label class="comp-row flex items-center justify-between gap-2 p-2.5 rounded-xl bg-obsidian border border-emerald-500/35 cursor-pointer text-xs">
+            <span class="flex items-center gap-2 font-semibold text-cream">
+              <input type="checkbox" name="mod-comp" value="${idx}" data-comp="${comp.replace(/"/g, '&quot;')}" checked class="accent-emerald-500" />
+              <span class="comp-label">${comp}</span>
+            </span>
+            <span class="comp-badge text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-300">Incluído</span>
+          </label>
+        `).join('');
+
+        const syncCompBadges = () => {
+          compBox.querySelectorAll('.comp-row').forEach((row) => {
+            const cb = row.querySelector('input[type="checkbox"]');
+            const lbl = row.querySelector('.comp-label');
+            const badge = row.querySelector('.comp-badge');
+            if (cb.checked) {
+              row.className = 'comp-row flex items-center justify-between gap-2 p-2.5 rounded-xl bg-obsidian border border-emerald-500/35 cursor-pointer text-xs';
+              lbl.className = 'comp-label text-cream';
+              badge.className = 'comp-badge text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-300';
+              badge.textContent = 'Incluído';
+            } else {
+              row.className = 'comp-row flex items-center justify-between gap-2 p-2.5 rounded-xl bg-rose-950/35 border border-rose-500/50 cursor-pointer text-xs';
+              lbl.className = 'comp-label line-through text-rose-200/80';
+              badge.className = 'comp-badge text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-900 text-rose-200';
+              badge.textContent = 'Removido';
+            }
+          });
+        };
+        compBox.querySelectorAll('input[type="checkbox"]').forEach((cb) => cb.addEventListener('change', syncCompBadges));
+        document.getElementById('btn-restore-components').onclick = () => {
+          compBox.querySelectorAll('input[type="checkbox"]').forEach((cb) => { cb.checked = true; });
+          syncCompBadges();
+        };
+      }
+
+      const optsWrap = document.getElementById('mod-options-wrap');
+      const optsLabel = document.getElementById('mod-options-label');
+      const list = document.getElementById('mod-options');
+
+      const calcPokeExtra = () => {
+        const baseChecked = [...list.querySelectorAll('input[name="poke-base"]:checked')];
+        const baseExtra = baseChecked.reduce((s, el) => s + POKE_BASES[Number(el.value)].extra, 0);
+        const ingExtra = [...list.querySelectorAll('[data-poke-ing-qty]')].reduce((s, el) => {
+          const idx = Number(el.dataset.pokeIngQty);
+          const q = Number(el.getAttribute('value') || 0);
+          return s + q * POKE_INGREDIENTS[idx].extra;
+        }, 0);
+        const extExtra = [...list.querySelectorAll('input[name="poke-extra"]:checked')].reduce((s, el) => s + POKE_EXTRAS[Number(el.value)].extra, 0);
+        return baseExtra + ingExtra + extExtra;
+      };
+
+      const updateModPreview = () => {
+        if (item.modifier === 'poke') {
+          document.getElementById('mod-price-preview').textContent = brl(calcPokeExtra());
+          return;
+        }
+        if (item.modifier === 'refri') {
+          const checked = [...list.querySelectorAll('input[name="mod-opt"]:checked')];
+          const extra = checked.reduce((s, el) => s + REFRI_OPTIONS[Number(el.value)].extra, 0);
+          document.getElementById('mod-price-preview').textContent = brl(extra);
+          return;
+        }
+        if (item.modifier === 'drink_unit') {
+          const checked = list.querySelector('input[name="drink-unit"]:checked');
+          document.getElementById('mod-price-preview').textContent = brl(checked ? Number(item.price || 0) : 0);
+          return;
+        }
+        if (item.modifier === 'drink_flavor') {
+          const checked = [...list.querySelectorAll('input[name="drink-flavor"]:checked')];
+          document.getElementById('mod-price-preview').textContent = brl(checked.length ? Number(item.price || 0) : 0);
+          return;
+        }
+        document.getElementById('mod-price-preview').textContent = brl(Number(item.price || 0));
+      };
+
+      if (item.modifier === 'poke') {
+        optsWrap.classList.remove('hidden');
+        optsLabel.textContent = 'Montagem do Poke';
+        list.innerHTML = `
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-[11px] font-bold text-gold">
+              <span>ESCOLHA A BASE (Obrigatório • mín. 1)</span>
+              <span class="px-2 py-0.5 rounded bg-lacquer/25 text-rose-200">Obrigatórios</span>
+            </div>
+            ${POKE_BASES.map((b, i) => `
+              <label class="flex items-center justify-between p-2.5 rounded-xl bg-obsidian border border-white/10 cursor-pointer text-xs">
+                <span class="flex items-center gap-2 font-semibold text-cream">
+                  <input type="checkbox" name="poke-base" value="${i}" class="accent-lacquer" />
+                  ${b.label}
+                </span>
+                <span class="text-gold font-bold">+ ${brl(b.extra)}</span>
+              </label>
+            `).join('')}
+          </div>
+          <div class="space-y-1.5 pt-2">
+            <div class="flex items-center justify-between text-[11px] font-bold text-gold">
+              <span>INGREDIENTES POKE (MÍNIMO 4 PARTES)</span>
+              <span id="poke-parts-counter" class="px-2 py-0.5 rounded bg-obsidian border border-gold/30 text-cream">0 / 4 partes</span>
+            </div>
+            ${POKE_INGREDIENTS.map((ing, i) => `
+              <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-obsidian border border-white/10 text-xs">
+                <div class="leading-tight">
+                  <div class="font-semibold text-cream">${ing.label}</div>
+                  <div class="text-gold font-bold">+ ${brl(ing.extra)}</div>
+                </div>
+                <div class="inline-flex items-center gap-1.5">
+                  <button type="button" data-poke-dec="${i}" class="w-7 h-7 rounded-lg bg-grafite border border-white/15 font-bold cursor-pointer">-</button>
+                  <span data-poke-ing-qty="${i}" value="0" class="w-5 text-center font-bold text-gold">0</span>
+                  <button type="button" data-poke-inc="${i}" class="w-7 h-7 rounded-lg bg-lacquer text-white font-bold cursor-pointer">+</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+          <div class="space-y-1.5 pt-2">
+            <div class="flex items-center justify-between text-[11px] font-bold text-gold">
+              <span>EXTRA (Selecione até 4 opções)</span>
+            </div>
+            ${POKE_EXTRAS.map((ex, i) => `
+              <label class="flex items-center justify-between p-2.5 rounded-xl bg-obsidian border border-white/10 cursor-pointer text-xs">
+                <span class="flex items-center gap-2 font-semibold text-cream">
+                  <input type="checkbox" name="poke-extra" value="${i}" class="accent-lacquer" />
+                  ${ex.label}
+                </span>
+                <span class="text-gold font-bold">+ ${brl(ex.extra)}</span>
+              </label>
+            `).join('')}
+          </div>
+        `;
+        const syncPokeCounter = () => {
+          const totalParts = [...list.querySelectorAll('[data-poke-ing-qty]')].reduce((s, el) => s + Number(el.getAttribute('value') || 0), 0);
+          const ctr = document.getElementById('poke-parts-counter');
+          if (ctr) ctr.textContent = `${totalParts} / 4 partes`;
+        };
+        list.querySelectorAll('[data-poke-inc]').forEach((b) => b.addEventListener('click', () => {
+          const idx = Number(b.dataset.pokeInc);
+          const el = list.querySelector(`[data-poke-ing-qty="${idx}"]`);
+          const next = Number(el.getAttribute('value') || 0) + 1;
+          el.setAttribute('value', String(next));
+          el.textContent = String(next);
+          syncPokeCounter();
+          updateModPreview();
+        }));
+        list.querySelectorAll('[data-poke-dec]').forEach((b) => b.addEventListener('click', () => {
+          const idx = Number(b.dataset.pokeDec);
+          const el = list.querySelector(`[data-poke-ing-qty="${idx}"]`);
+          const next = Math.max(0, Number(el.getAttribute('value') || 0) - 1);
+          el.setAttribute('value', String(next));
+          el.textContent = String(next);
+          syncPokeCounter();
+          updateModPreview();
+        }));
+        list.querySelectorAll('input[name="poke-base"]').forEach((cb) => cb.addEventListener('change', updateModPreview));
+        list.querySelectorAll('input[name="poke-extra"]').forEach((cb) => cb.addEventListener('change', () => {
+          const checkedEx = [...list.querySelectorAll('input[name="poke-extra"]:checked')];
+          if (checkedEx.length > 4) {
+            cb.checked = false;
+            toast('Selecione até 4 opções extras.');
+            return;
+          }
+          updateModPreview();
+        }));
+      } else if (item.modifier === 'refri') {
+        optsWrap.classList.remove('hidden');
+        optsLabel.textContent = 'Sabores (nenhum marcado por padrão)';
+        list.innerHTML = REFRI_OPTIONS.map((o, i) => `
+          <label class="flex items-center justify-between p-3 rounded-xl bg-obsidian border border-white/10 cursor-pointer text-xs">
+            <span class="flex items-center gap-2 font-semibold text-cream">
+              <input type="checkbox" name="mod-opt" value="${i}" class="accent-lacquer" />
+              ${o.label}
+            </span>
+            <span class="text-gold font-bold">+ ${brl(o.extra)}</span>
+          </label>
+        `).join('');
+        list.querySelectorAll('input').forEach((el) => el.addEventListener('change', updateModPreview));
+      } else if (item.modifier === 'drink_flavor') {
+        optsWrap.classList.remove('hidden');
+        optsLabel.textContent = 'Escolha o sabor (sem seleção prévia)';
+        const flavors = item.flavors || ['PADRÃO'];
+        list.innerHTML = flavors.map((fl, i) => `
+          <label class="flex items-center justify-between p-3 rounded-xl bg-obsidian border border-white/10 cursor-pointer text-xs">
+            <span class="flex items-center gap-2 font-semibold text-cream">
+              <input type="checkbox" name="drink-flavor" value="${i}" class="accent-lacquer" />
+              ${fl}
+            </span>
+            <span class="text-gold font-bold">${brl(item.price)}</span>
+          </label>
+        `).join('');
+        list.querySelectorAll('input').forEach((el) => el.addEventListener('change', updateModPreview));
+      } else if (item.modifier === 'drink_unit') {
+        optsWrap.classList.remove('hidden');
+        optsLabel.textContent = 'Confirmar seleção da bebida (sem seleção prévia)';
+        list.innerHTML = `
+          <label class="flex items-center justify-between p-3 rounded-xl bg-obsidian border border-white/10 cursor-pointer text-xs">
+            <span class="flex items-center gap-2 font-semibold text-cream">
+              <input type="checkbox" name="drink-unit" value="1" class="accent-lacquer" />
+              ${item.name}
+            </span>
+            <span class="text-gold font-bold">${brl(item.price)}</span>
+          </label>
+        `;
+        list.querySelectorAll('input').forEach((el) => el.addEventListener('change', updateModPreview));
+      } else {
+        optsWrap.classList.add('hidden');
+        list.innerHTML = '';
+      }
+
+      updateModPreview();
+      const m = document.getElementById('modifier-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function addToCart(entry) {
+      const key = `${entry.name}||${entry.removedText || ''}||${entry.note || ''}`;
+      const existing = cart.find((c) => `${c.name}||${c.removedText || ''}||${c.note || ''}` === key);
+      if (existing) existing.qty += entry.qty;
+      else cart.push(entry);
+      persistAndSyncCart();
+      toast(`${entry.name} adicionado.`);
+    }
+
+    function computeTotals(sourceCart = cart) {
+      const subtotal = sourceCart.reduce((s, c) => s + c.qty * Number(c.base || 0), 0);
+      const addons = sourceCart.reduce((s, c) => s + c.qty * Number(c.extra || 0), 0);
+      const feeEnabled = document.getElementById('toggle-service-fee').checked;
+      const isSalon = getMode().startsWith('Mesa') || getMode() === 'Balcão';
+      const pct = Number(settings.servicePct || 10) / 100;
+      const service = feeEnabled && isSalon ? (subtotal + addons) * pct : 0;
+      return { subtotal, addons, service, total: subtotal + addons + service };
+    }
+
+    function buildWhatsAppSummary(totals, sourceCart = cart, customNotes = null) {
+      const notes = customNotes !== null ? customNotes : document.getElementById('order-notes').value.trim();
+      const lines = [
+        `*${settings.brandName || 'SUSHI ARIRANHA'} • ORIGINAL JAPANESE CUISINE*`,
+        `Atendimento: *${getMode()}* | Pagamento: *${selectedPayment}*`,
+        '--------------------------------',
+        ...(sourceCart.length
+          ? sourceCart.map((i) => {
+              const line = `• ${i.qty}x ${i.name} — ${brl(i.qty * (Number(i.base || 0) + Number(i.extra || 0)))}`;
+              return i.removedText ? `${line}\n  Sem: ${i.removedText}` : line;
+            })
+          : ['(Sem itens no carrinho)']),
+        notes ? `Obs.: ${notes}` : '',
+        '--------------------------------',
+        `Subtotal: ${brl(totals.subtotal)}`,
+        `Adicionais: ${brl(totals.addons)}`,
+        `Serviço/Comanda: ${brl(totals.service)}`,
+        `*TOTAL: ${brl(totals.total)}*`,
+      ].filter(Boolean);
+      return lines.join('\n');
+    }
+
+    function buildWhatsAppUrl(text) {
+      const digits = (settings.whatsapp || '5517996521976').replace(/\D/g, '');
+      return `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;
+    }
+
+    function updateWhatsAppPreview() {
+      const t = computeTotals();
+      const waBox = document.getElementById('wa-preview-box');
+      if (!waBox.classList.contains('hidden')) {
+        const text = buildWhatsAppSummary(t);
+        waBox.textContent = text;
+        document.getElementById('wa-direct-link').href = buildWhatsAppUrl(text);
+      }
+    }
+
+    function renderTotals() {
+      const t = computeTotals();
+      const qty = cart.reduce((s, c) => s + c.qty, 0);
+      document.getElementById('cart-badge').textContent = qty;
+      document.getElementById('cart-total-bar').textContent = brl(t.total);
+      document.getElementById('split-subtotal').textContent = brl(t.subtotal);
+      document.getElementById('split-addons').textContent = brl(t.addons);
+      document.getElementById('split-service').textContent = brl(t.service);
+      document.getElementById('split-total').textContent = brl(t.total);
+      updateWhatsAppPreview();
+    }
+
+    function persistAndSyncCart() {
+      writeJSON(STORAGE.CART, cart);
+      const last = readJSON(STORAGE.LAST, null);
+      document.getElementById('btn-repeat-last').disabled = !last?.items?.length;
+      renderTotals();
+
+      const box = document.getElementById('cart-items-list');
+      if (!cart.length) {
+        box.innerHTML = '<p class="text-xs text-cream/60 text-center py-6 rounded-xl bg-obsidian border border-white/10">Seu pedido está vazio.</p>';
+        return;
+      }
+      box.innerHTML = cart.map((c, idx) => {
+        const unit = Number(c.base || 0) + Number(c.extra || 0);
+        return `
+          <div class="rounded-xl bg-obsidian border border-white/10 p-3 space-y-1.5 text-xs">
+            <div class="flex justify-between gap-2 font-bold text-cream">
+              <span>${c.qty}x ${c.name}</span>
+              <span class="text-gold">${brl(c.qty * unit)}</span>
+            </div>
+            ${c.removedText ? `<p class="text-[11px] text-amber-300 font-semibold">Sem: ${c.removedText}</p>` : ''}
+            ${c.note ? `<p class="text-[11px] text-rose-300">Obs.: ${c.note}</p>` : ''}
+            <div class="flex items-center justify-between">
+              <div class="inline-flex items-center gap-2">
+                <button type="button" data-i="${idx}" data-d="-1" class="c-adj w-6 h-6 rounded bg-grafite border border-white/15 cursor-pointer">-</button>
+                <span class="font-bold">${c.qty}</span>
+                <button type="button" data-i="${idx}" data-d="1" class="c-adj w-6 h-6 rounded bg-grafite border border-white/15 cursor-pointer">+</button>
+              </div>
+              <button type="button" data-i="${idx}" class="c-del text-rose-400 font-semibold cursor-pointer">Remover</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      box.querySelectorAll('.c-adj').forEach((b) => b.addEventListener('click', () => {
+        const i = Number(b.dataset.i);
+        cart[i].qty += Number(b.dataset.d);
+        if (cart[i].qty <= 0) cart.splice(i, 1);
+        persistAndSyncCart();
+      }));
+      box.querySelectorAll('.c-del').forEach((b) => b.addEventListener('click', () => {
+        cart.splice(Number(b.dataset.i), 1);
+        persistAndSyncCart();
+      }));
+    }
+
+    function renderDevCatalog() {
+      const sel = document.getElementById('dev-cat-filter');
+      sel.innerHTML = ['TODOS', ...categories].map((c) => `<option value="${c}" ${c === devCatFilter ? 'selected' : ''}>${c}</option>`).join('');
+      const itemCatSel = document.getElementById('dev-item-cat');
+      itemCatSel.innerHTML = categories.map((c) => `<option value="${c}">${c}</option>`).join('');
+
+      const rows = catalog.filter((i) => devCatFilter === 'TODOS' || i.cat === devCatFilter);
+      const list = document.getElementById('dev-catalog-list');
+      list.innerHTML = rows.map((item) => `
+        <div class="glass-panel rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-bold text-cream text-sm">${item.name}</span>
+              <span class="px-2 py-0.5 rounded bg-obsidian text-gold font-semibold">${item.cat}</span>
+              ${item.highlight ? '<span class="px-2 py-0.5 rounded bg-lacquer/30 text-rose-200 font-bold">Destaque</span>' : ''}
+              ${item.available === false ? '<span class="px-2 py-0.5 rounded bg-white/10 text-cream/50 font-bold">Oculto</span>' : ''}
+            </div>
+            <p class="text-cream/65">${item.desc}</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <input type="number" step="0.10" data-price-id="${item.id}" value="${Number(item.price || 0)}"
+                   class="w-24 rounded-lg bg-obsidian border border-gold/40 px-2 py-1.5 text-gold font-bold" />
+            <button type="button" data-save-price="${item.id}" class="px-3 py-1.5 rounded-lg bg-gold text-obsidian font-extrabold cursor-pointer">Preço</button>
+            <button type="button" data-edit-item="${item.id}" class="px-3 py-1.5 rounded-lg bg-grafite border border-white/15 text-cream font-bold cursor-pointer">Editar</button>
+            <button type="button" data-toggle-avail="${item.id}" class="px-3 py-1.5 rounded-lg bg-obsidian border border-white/15 text-cream cursor-pointer">
+              ${item.available === false ? 'Ativar' : 'Ocultar'}
+            </button>
+            <button type="button" data-del-item="${item.id}" class="px-3 py-1.5 rounded-lg bg-rose-950 border border-rose-500/40 text-rose-200 font-bold cursor-pointer">Excluir</button>
+          </div>
+        </div>
+      `).join('');
+
+      list.querySelectorAll('[data-save-price]').forEach((b) => b.addEventListener('click', () => {
+        const id = b.dataset.savePrice;
+        const val = Number(list.querySelector(`[data-price-id="${id}"]`).value);
+        const item = catalog.find((x) => x.id === id);
+        if (!item || !Number.isFinite(val) || val < 0) return;
+        item.price = val;
+        writeJSON(STORAGE.CATALOG, catalog);
+        renderMenu();
+        toast('Preço atualizado.');
+      }));
+
+      list.querySelectorAll('[data-edit-item]').forEach((b) => b.addEventListener('click', () => {
+        const item = catalog.find((x) => x.id === b.dataset.editItem);
+        if (!item) return;
+        document.getElementById('dev-form-title').textContent = 'Editar Produto';
+        document.getElementById('dev-edit-id').value = item.id;
+        document.getElementById('dev-item-name').value = item.name;
+        document.getElementById('dev-item-cat').value = item.cat;
+        document.getElementById('dev-item-price').value = Number(item.price || 0);
+        document.getElementById('dev-item-station').value = item.station || 'Salão';
+        document.getElementById('dev-item-photo').value = item.photoUrl || '';
+        document.getElementById('dev-item-highlight').checked = Boolean(item.highlight);
+        document.getElementById('dev-item-available').checked = item.available !== false;
+        document.getElementById('dev-item-desc').value = item.desc || '';
+        document.getElementById('dev-item-form').classList.remove('hidden');
+      }));
+
+      list.querySelectorAll('[data-toggle-avail]').forEach((b) => b.addEventListener('click', () => {
+        const item = catalog.find((x) => x.id === b.dataset.toggleAvail);
+        if (!item) return;
+        item.available = item.available === false ? true : false;
+        writeJSON(STORAGE.CATALOG, catalog);
+        renderDevCatalog();
+        renderMenu();
+      }));
+
+      list.querySelectorAll('[data-del-item]').forEach((b) => b.addEventListener('click', () => {
+        const id = b.dataset.delItem;
+        catalog = catalog.filter((x) => x.id !== id);
+        writeJSON(STORAGE.CATALOG, catalog);
+        renderDevCatalog();
+        renderMenu();
+        toast('Item removido do cardápio.');
+      }));
+    }
+
+    function renderDevCategories() {
+      const box = document.getElementById('dev-categories-list');
+      box.innerHTML = categories.map((cat, idx) => {
+        const count = catalog.filter((i) => i.cat === cat).length;
+        return `
+          <div class="glass-panel rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-2">
+              <input type="text" data-cat-rename="${idx}" value="${cat}" class="rounded-lg bg-obsidian border border-white/15 px-3 py-1.5 text-cream font-bold" />
+              <span class="text-gold font-semibold">${count} itens</span>
+            </div>
+            <div class="flex gap-1.5">
+              <button type="button" data-cat-save="${idx}" class="px-3 py-1.5 rounded-lg bg-gold text-obsidian font-bold cursor-pointer">Renomear</button>
+              <button type="button" data-cat-move="${idx}" data-dir="-1" class="px-2.5 py-1.5 rounded-lg bg-obsidian border border-white/15 cursor-pointer">↑</button>
+              <button type="button" data-cat-move="${idx}" data-dir="1" class="px-2.5 py-1.5 rounded-lg bg-obsidian border border-white/15 cursor-pointer">↓</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      box.querySelectorAll('[data-cat-save]').forEach((b) => b.addEventListener('click', () => {
+        const idx = Number(b.dataset.catSave);
+        const oldName = categories[idx];
+        const newName = box.querySelector(`[data-cat-rename="${idx}"]`).value.trim();
+        if (!newName) return;
+        categories[idx] = newName;
+        catalog.forEach((i) => { if (i.cat === oldName) i.cat = newName; });
+        writeJSON(STORAGE.CATEGORIES, categories);
+        writeJSON(STORAGE.CATALOG, catalog);
+        renderCategoryTabs();
+        renderMenu();
+        renderDevCategories();
+        toast('Categoria renomeada.');
+      }));
+
+      box.querySelectorAll('[data-cat-move]').forEach((b) => b.addEventListener('click', () => {
+        const idx = Number(b.dataset.catMove);
+        const target = idx + Number(b.dataset.dir);
+        if (target < 0 || target >= categories.length) return;
+        [categories[idx], categories[target]] = [categories[target], categories[idx]];
+        writeJSON(STORAGE.CATEGORIES, categories);
+        renderCategoryTabs();
+        renderDevCategories();
+      }));
+    }
+
+    function renderStaffOrders() {
+      const grid = document.getElementById('staff-orders-grid');
+      grid.innerHTML = orders.map((o) => `
+        <div class="glass-panel rounded-2xl p-4 space-y-3 text-xs">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="font-extrabold text-gold">${o.id} • ${o.mode} • ${o.time}</span>
+              <p class="text-cream/70">Pagamento: ${o.payment}</p>
+              ${o.notes ? `<p class="text-rose-300">Obs.: ${o.notes}</p>` : ''}
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-lacquer/25 border border-lacquer/50 text-rose-200 font-bold">${o.status}</span>
+          </div>
+          <ul class="border-y border-white/10 py-2 space-y-1 text-cream/85">
+            ${o.items.map((i) => `<li>${i.qty}x ${i.name} <span class="text-gold/80">[${i.station || 'Salão'}]</span></li>`).join('')}
+          </ul>
+          <div class="flex items-center justify-between font-bold text-gold text-sm">
+            <span>Total</span><span>${brl(o.total)}</span>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            ${STATUSES.map((st) => `
+              <button type="button" data-oid="${o.id}" data-st="${st}" class="st-btn px-2.5 py-1 rounded-lg border cursor-pointer ${
+                o.status === st ? 'bg-gold text-obsidian border-gold font-extrabold' : 'bg-obsidian text-cream border-white/15'
+              }">${st}</button>
+            `).join('')}
+            <button type="button" data-print="${o.id}" class="print-btn px-3 py-1 rounded-lg bg-lacquer text-white font-bold cursor-pointer">80mm</button>
+          </div>
+        </div>
+      `).join('');
+
+      grid.querySelectorAll('.st-btn').forEach((b) => b.addEventListener('click', () => {
+        const order = orders.find((x) => x.id === b.dataset.oid);
+        if (!order) return;
+        order.status = b.dataset.st;
+        writeJSON(STORAGE.ORDERS, orders);
+        renderStaffOrders();
+      }));
+
+      grid.querySelectorAll('.print-btn').forEach((b) => b.addEventListener('click', () => {
+        const order = orders.find((x) => x.id === b.dataset.print);
+        if (!order) return;
+        const r = document.getElementById('receipt-80mm');
+        r.innerHTML = `
+          <div>
+            <strong>${settings.brandName || 'SUSHI ARIRANHA'}</strong><br/>
+            ORIGINAL JAPANESE CUISINE<br/>
+            ------------------------------<br/>
+            COMANDA: ${order.id} | ${order.time}<br/>
+            ATENDIMENTO: ${order.mode}<br/>
+            PAGAMENTO: ${order.payment}<br/>
+            STATUS: ${order.status}<br/>
+            ------------------------------<br/>
+            ${order.items.map((i) => `${i.qty}x ${i.name} (${i.station || 'Salão'})<br/>`).join('')}
+            ${order.notes ? `OBS: ${order.notes}<br/>` : ''}
+            ------------------------------<br/>
+            SUBTOTAL: ${brl(order.subtotal)}<br/>
+            ADICIONAIS: ${brl(order.addons)}<br/>
+            SERVICO: ${brl(order.service)}<br/>
+            <strong>TOTAL: ${brl(order.total)}</strong>
+          </div>
+        `;
+        r.classList.remove('hidden');
+        window.print();
+        r.classList.add('hidden');
+      }));
+    }
+
+    function loadSettingsForm() {
+      document.getElementById('cfg-brand-name').value = settings.brandName;
+      document.getElementById('cfg-whatsapp').value = settings.whatsapp;
+      document.getElementById('cfg-pin').value = settings.pin;
+      document.getElementById('cfg-service-pct').value = settings.servicePct;
+    }
+
+    modeSelect.addEventListener('change', syncMode);
+    document.getElementById('search-input').addEventListener('input', (e) => { searchTerm = e.target.value; renderMenu(); });
+    document.getElementById('btn-only-highlights').addEventListener('click', (e) => {
+      onlyHighlights = !onlyHighlights;
+      e.currentTarget.classList.toggle('bg-gold/25', onlyHighlights);
+      renderMenu();
+    });
+    document.getElementById('btn-quick-poke').addEventListener('click', () => { activeCat = 'POKE'; renderCategoryTabs(); renderMenu(); });
+    document.getElementById('btn-quick-rodizio').addEventListener('click', () => { activeCat = 'FAVORITO DA CASA'; renderCategoryTabs(); renderMenu(); });
+
+    document.getElementById('btn-repeat-last').addEventListener('click', () => {
+      const last = readJSON(STORAGE.LAST, null);
+      if (!last?.items?.length) return;
+      cart = last.items.map((i) => ({ ...i }));
+      persistAndSyncCart();
+      toast('Último pedido repetido.');
+    });
+
+    document.getElementById('btn-open-cart').addEventListener('click', () => {
+      document.getElementById('checkout-feedback').classList.add('hidden');
+      persistAndSyncCart();
+      document.getElementById('cart-modal').classList.remove('hidden');
+      document.getElementById('cart-modal').classList.add('flex');
+    });
+    document.getElementById('btn-close-cart').addEventListener('click', () => {
+      document.getElementById('cart-modal').classList.add('hidden');
+      document.getElementById('cart-modal').classList.remove('flex');
+    });
+
+    document.querySelectorAll('.pay-opt').forEach((btn) => btn.addEventListener('click', () => {
+      selectedPayment = btn.dataset.pay;
+      document.querySelectorAll('.pay-opt').forEach((b) => {
+        b.className = 'pay-opt py-2.5 px-3 rounded-xl border cursor-pointer ' + (
+          b.dataset.pay === selectedPayment ? 'border-gold bg-gold/20 text-gold' : 'border-white/15 bg-grafite text-cream'
+        );
+      });
+      updateWhatsAppPreview();
+    }));
+
+    document.getElementById('toggle-service-fee').addEventListener('change', renderTotals);
+    document.getElementById('order-notes').addEventListener('input', updateWhatsAppPreview);
+
+    document.getElementById('btn-clear-cart').addEventListener('click', () => {
+      cart = [];
+      persistAndSyncCart();
+      document.getElementById('wa-preview-box').classList.add('hidden');
+      document.getElementById('wa-direct-link').classList.add('hidden');
+      toast('Carrinho limpo.');
+    });
+
+    document.getElementById('btn-close-mod').addEventListener('click', () => {
+      document.getElementById('modifier-modal').classList.add('hidden');
+      document.getElementById('modifier-modal').classList.remove('flex');
+    });
+
+    document.getElementById('btn-confirm-mod').addEventListener('click', () => {
+      if (!currentModifierItem) return;
+      const drink = isDrinkItem(currentModifierItem);
+      const removed = drink
+        ? []
+        : [...document.querySelectorAll('#mod-components input[type="checkbox"]:not(:checked)')].map((cb) => cb.dataset.comp);
+      const note = document.getElementById('mod-note').value.trim();
+
+      if (currentModifierItem.modifier === 'poke') {
+        const bases = [...document.querySelectorAll('input[name="poke-base"]:checked')].map((el) => POKE_BASES[Number(el.value)].label);
+        if (!bases.length) { toast('Selecione ao menos 1 base para o Poke.'); return; }
+        const ingEls = [...document.querySelectorAll('[data-poke-ing-qty]')];
+        const parts = [];
+        let totalParts = 0;
+        let extra = 0;
+        ingEls.forEach((el) => {
+          const idx = Number(el.dataset.pokeIngQty);
+          const q = Number(el.getAttribute('value') || 0);
+          if (q > 0) {
+            totalParts += q;
+            extra += q * POKE_INGREDIENTS[idx].extra;
+            parts.push(`${q}x ${POKE_INGREDIENTS[idx].label}`);
+          }
+        });
+        if (totalParts < 4) { toast('Selecione no mínimo 4 partes de ingredientes para o Poke.'); return; }
+        const extras = [...document.querySelectorAll('input[name="poke-extra"]:checked')].map((el) => {
+          const ex = POKE_EXTRAS[Number(el.value)];
+          extra += ex.extra;
+          return ex.label;
+        });
+        const detail = [bases.join(', '), parts.join(', '), extras.length ? `Extras: ${extras.join(', ')}` : ''].filter(Boolean).join(' | ');
+        addToCart({
+          name: `${currentModifierItem.name} (${detail})`,
+          qty: 1,
+          base: 0,
+          extra,
+          station: currentModifierItem.station || 'Frios',
+          removedText: removed.join(', '),
+          note,
+        });
+        document.getElementById('modifier-modal').classList.add('hidden');
+        document.getElementById('modifier-modal').classList.remove('flex');
+        return;
+      }
+
+      if (currentModifierItem.modifier === 'refri') {
+        const checked = [...document.querySelectorAll('#mod-options input[name="mod-opt"]:checked')];
+        if (!checked.length) { toast('Selecione ao menos 1 sabor de refrigerante.'); return; }
+        const labels = checked.map((el) => REFRI_OPTIONS[Number(el.value)].label);
+        const extra = checked.reduce((s, el) => s + REFRI_OPTIONS[Number(el.value)].extra, 0);
+        addToCart({
+          name: `${currentModifierItem.name} (${labels.join(', ')})`,
+          qty: 1,
+          base: 0,
+          extra,
+          station: 'Bar',
+          removedText: '',
+          note,
+        });
+        document.getElementById('modifier-modal').classList.add('hidden');
+        document.getElementById('modifier-modal').classList.remove('flex');
+        return;
+      }
+
+      if (currentModifierItem.modifier === 'drink_flavor') {
+        const flavors = currentModifierItem.flavors || ['PADRÃO'];
+        const checked = [...document.querySelectorAll('#mod-options input[name="drink-flavor"]:checked')];
+        if (!checked.length) { toast('Escolha ao menos 1 sabor da bebida.'); return; }
+        const labels = checked.map((el) => flavors[Number(el.value)]);
+        addToCart({
+          name: `${currentModifierItem.name} (${labels.join(', ')})`,
+          qty: 1,
+          base: Number(currentModifierItem.price || 0),
+          extra: 0,
+          station: 'Bar',
+          removedText: '',
+          note,
+        });
+        document.getElementById('modifier-modal').classList.add('hidden');
+        document.getElementById('modifier-modal').classList.remove('flex');
+        return;
+      }
+
+      if (currentMod
